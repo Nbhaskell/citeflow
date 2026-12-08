@@ -1,0 +1,2858 @@
+{
+  "name": "citeflow-golden",
+  "version": 1,
+  "synthetic": true,
+  "split": "heldout",
+  "seed": 20261208,
+  "generator_version": 1,
+  "facts_sha256": "9a53a9553c3264126bedd0d3eae8f36acfc7ed4c89b872f22aed1e11624cd603",
+  "families": [
+    "price_higher",
+    "qty_higher",
+    "partial_delivery"
+  ],
+  "base": {
+    "vendors": [
+      {
+        "id": "V01",
+        "name": "Millrace Plumbing Supply Co.",
+        "aliases": [
+          "Millrace Plumbing Supply",
+          "MILLRACE PLUMBING SUPPLY CO",
+          "Millrace Plumb. Supply Co"
+        ],
+        "category": "SUPPLIES",
+        "terms_days": 30,
+        "address": {
+          "street": "400 Mill Road",
+          "city": "Millrace",
+          "state": "OR",
+          "zip": "00211"
+        },
+        "phone": "555-0111",
+        "email": "billing@millraceplumbing.example.com",
+        "bank": {
+          "bank_name": "Alder Valley Credit Union (invented)",
+          "account_name": "Millrace Plumbing Supply Co.",
+          "routing": "SYN-RT-1000",
+          "account": "SYN-AC-040000"
+        }
+      },
+      {
+        "id": "V16",
+        "name": "Saltmarsh Water Heater Wholesale",
+        "aliases": [
+          "Saltmarsh Water Heater Whsle",
+          "SALTMARSH WATER HEATER WHOLESALE",
+          "Saltmarsh Water Heaters"
+        ],
+        "category": "SUPPLIES",
+        "terms_days": 30,
+        "address": {
+          "street": "44 Wharf Boulevard",
+          "city": "Saltmarsh",
+          "state": "OR",
+          "zip": "00413"
+        },
+        "phone": "555-0126",
+        "email": "sales@saltmarshheaters.example.com",
+        "bank": {
+          "bank_name": "Saltmarsh Harbor Bank (invented)",
+          "account_name": "Saltmarsh Water Heater Wholesale",
+          "routing": "SYN-RT-1037",
+          "account": "SYN-AC-041931"
+        }
+      },
+      {
+        "id": "V05",
+        "name": "Old Quarry Tool & Equipment Repair",
+        "aliases": [
+          "Old Quarry Tool and Equipment Repair",
+          "OLD QUARRY TOOL & EQUIP REPAIR",
+          "Old Quarry Tool Repair"
+        ],
+        "category": "REPAIRS",
+        "terms_days": 14,
+        "address": {
+          "street": "55 Anvil Street",
+          "city": "Old Quarry",
+          "state": "OR",
+          "zip": "00340"
+        },
+        "phone": "555-0115",
+        "email": "office@oldquarrytool.example.com",
+        "bank": {
+          "bank_name": "Old Quarry Savings (invented)",
+          "account_name": "Old Quarry Tool & Equipment Repair",
+          "routing": "SYN-RT-1074",
+          "account": "SYN-AC-043862"
+        }
+      },
+      {
+        "id": "V12",
+        "name": "Sunbeam Print & Sign",
+        "aliases": [
+          "Sunbeam Print and Sign",
+          "SUNBEAM PRINT & SIGN",
+          "Sunbeam Printing"
+        ],
+        "category": "MARKETING",
+        "terms_days": 14,
+        "address": {
+          "street": "61 Dawn Avenue",
+          "city": "Wren Common",
+          "state": "OR",
+          "zip": "00189"
+        },
+        "phone": "555-0122",
+        "email": "orders@sunbeamprint.example.com",
+        "bank": {
+          "bank_name": "Wren Common Trust (invented)",
+          "account_name": "Sunbeam Print & Sign",
+          "routing": "SYN-RT-1111",
+          "account": "SYN-AC-045793"
+        }
+      },
+      {
+        "id": "V02",
+        "name": "Brightwash Uniform Service",
+        "aliases": [
+          "Brightwash Uniforms",
+          "BRIGHTWASH UNIFORM SVC",
+          "Bright Wash Uniform Service"
+        ],
+        "category": "CLEANING",
+        "terms_days": 15,
+        "address": {
+          "street": "92 Cedar Court",
+          "city": "Tamarind Park",
+          "state": "OR",
+          "zip": "00188"
+        },
+        "phone": "555-0112",
+        "email": "accounts@brightwash.example.com",
+        "bank": {
+          "bank_name": "Tamarind Park Bank (invented)",
+          "account_name": "Brightwash Uniform Service",
+          "routing": "SYN-RT-1148",
+          "account": "SYN-AC-047724"
+        }
+      },
+      {
+        "id": "V11",
+        "name": "Marlow Auto Care",
+        "aliases": [
+          "Marlow Auto Care LLC",
+          "MARLOW AUTO CARE",
+          "Marlow Autocare"
+        ],
+        "category": "VEHICLE",
+        "terms_days": 15,
+        "address": {
+          "street": "230 Marlow Falls Road",
+          "city": "Millrace",
+          "state": "OR",
+          "zip": "00390"
+        },
+        "phone": "555-0121",
+        "email": "service@marlowauto.example.com",
+        "bank": {
+          "bank_name": "Millrace Community Bank (invented)",
+          "account_name": "Marlow Auto Care",
+          "routing": "SYN-RT-1185",
+          "account": "SYN-AC-049655"
+        }
+      },
+      {
+        "id": "V07",
+        "name": "Wrenwork Dispatch Software",
+        "aliases": [
+          "Wrenwork Dispatch",
+          "WRENWORK DISPATCH SOFTWARE",
+          "Wren Work Dispatch"
+        ],
+        "category": "SOFTWARE",
+        "terms_days": 7,
+        "address": {
+          "street": "2 Signal Park",
+          "city": "Wren Common",
+          "state": "OR",
+          "zip": "00143"
+        },
+        "phone": "555-0117",
+        "email": "billing@wrenwork.example.com",
+        "bank": {
+          "bank_name": "Signal Park Bank (invented)",
+          "account_name": "Wrenwork Dispatch Software",
+          "routing": "SYN-RT-1222",
+          "account": "SYN-AC-051586"
+        }
+      },
+      {
+        "id": "V09",
+        "name": "Ledgerwell Bookkeeping",
+        "aliases": [
+          "Ledgerwell Bookkeeping Services",
+          "LEDGERWELL BOOKKEEPING",
+          "Ledger Well Bookkeeping"
+        ],
+        "category": "PROFESSIONAL",
+        "terms_days": 15,
+        "address": {
+          "street": "12 Quill Street, Floor 2",
+          "city": "Alderbrook Heights",
+          "state": "OR",
+          "zip": "00255"
+        },
+        "phone": "555-0119",
+        "email": "hello@ledgerwell.example.com",
+        "bank": {
+          "bank_name": "Quill Street Credit Union (invented)",
+          "account_name": "Ledgerwell Bookkeeping",
+          "routing": "SYN-RT-1259",
+          "account": "SYN-AC-053517"
+        }
+      },
+      {
+        "id": "V17",
+        "name": "Copperline Fixture Outlet",
+        "aliases": [
+          "Copperline Fixtures",
+          "COPPERLINE FIXTURE OUTLET"
+        ],
+        "category": "SUPPLIES",
+        "terms_days": 30,
+        "address": {
+          "street": "18 Spigot Row",
+          "city": "Millrace",
+          "state": "OR",
+          "zip": "00215"
+        },
+        "phone": "555-0127",
+        "email": "ar@copperline.example.com",
+        "bank": {
+          "bank_name": "Copperline Savings (invented)",
+          "account_name": "Copperline Fixture Outlet",
+          "routing": "SYN-RT-1296",
+          "account": "SYN-AC-055448"
+        }
+      },
+      {
+        "id": "V18",
+        "name": "Fernbank Safety Gear",
+        "aliases": [
+          "Fernbank Safety",
+          "FERNBANK SAFETY GEAR LLC"
+        ],
+        "category": "SUPPLIES",
+        "terms_days": 20,
+        "address": {
+          "street": "9 Glove Street",
+          "city": "Tamarind Park",
+          "state": "OR",
+          "zip": "00190"
+        },
+        "phone": "555-0128",
+        "email": "billing@fernbanksafety.example.com",
+        "bank": {
+          "bank_name": "Fernbank Federal (invented)",
+          "account_name": "Fernbank Safety Gear",
+          "routing": "SYN-RT-1333",
+          "account": "SYN-AC-057379"
+        }
+      }
+    ],
+    "purchase_orders": [
+      {
+        "number": "PO-3100",
+        "vendor_id": "V01",
+        "date": "2026-11-01",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V01-08",
+            "description": "PTFE thread tape",
+            "qty": 2,
+            "unit_price_cents": 135
+          }
+        ]
+      },
+      {
+        "number": "PO-3101",
+        "vendor_id": "V16",
+        "date": "2026-10-16",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V16-03",
+            "description": "Expansion tank, 2 gal",
+            "qty": 4,
+            "unit_price_cents": 5400
+          },
+          {
+            "sku": "V16-05",
+            "description": "Anode rod",
+            "qty": 10,
+            "unit_price_cents": 3800
+          }
+        ]
+      },
+      {
+        "number": "PO-3102",
+        "vendor_id": "V05",
+        "date": "2026-09-01",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V05-02",
+            "description": "Drain machine cable, 50 ft",
+            "qty": 8,
+            "unit_price_cents": 18900
+          }
+        ]
+      },
+      {
+        "number": "PO-3103",
+        "vendor_id": "V12",
+        "date": "2026-10-07",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V12-01",
+            "description": "Door hangers, per 100",
+            "qty": 11,
+            "unit_price_cents": 1400
+          },
+          {
+            "sku": "V12-02",
+            "description": "Van lettering, per side",
+            "qty": 6,
+            "unit_price_cents": 16200
+          }
+        ]
+      },
+      {
+        "number": "PO-3104",
+        "vendor_id": "V02",
+        "date": "2026-10-23",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V02-04",
+            "description": "Pickup and delivery",
+            "qty": 9,
+            "unit_price_cents": 1800
+          },
+          {
+            "sku": "V02-01",
+            "description": "Uniform rental, weekly, per set",
+            "qty": 2,
+            "unit_price_cents": 625
+          }
+        ]
+      },
+      {
+        "number": "PO-3105",
+        "vendor_id": "V11",
+        "date": "2026-09-06",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V11-04",
+            "description": "Labor, hour",
+            "qty": 6,
+            "unit_price_cents": 9800
+          },
+          {
+            "sku": "V11-02",
+            "description": "Tire rotation",
+            "qty": 11,
+            "unit_price_cents": 2500
+          },
+          {
+            "sku": "V11-03",
+            "description": "Brake pads, front set",
+            "qty": 3,
+            "unit_price_cents": 14200
+          }
+        ]
+      },
+      {
+        "number": "PO-3106",
+        "vendor_id": "V07",
+        "date": "2026-09-02",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V07-02",
+            "description": "Additional technician seats",
+            "qty": 1,
+            "unit_price_cents": 900
+          }
+        ]
+      },
+      {
+        "number": "PO-3107",
+        "vendor_id": "V09",
+        "date": "2026-09-25",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V09-01",
+            "description": "Monthly bookkeeping",
+            "qty": 5,
+            "unit_price_cents": 35000
+          }
+        ]
+      },
+      {
+        "number": "PO-3108",
+        "vendor_id": "V17",
+        "date": "2026-10-16",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V17-01",
+            "description": "Kitchen faucet, single handle",
+            "qty": 12,
+            "unit_price_cents": 8900
+          },
+          {
+            "sku": "V17-03",
+            "description": "Shower cartridge, standard",
+            "qty": 2,
+            "unit_price_cents": 2430
+          }
+        ]
+      },
+      {
+        "number": "PO-3109",
+        "vendor_id": "V18",
+        "date": "2026-10-04",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V18-03",
+            "description": "Knee pads, pair",
+            "qty": 8,
+            "unit_price_cents": 2100
+          },
+          {
+            "sku": "V18-04",
+            "description": "Respirator mask, N95, box of 10",
+            "qty": 7,
+            "unit_price_cents": 1780
+          }
+        ]
+      },
+      {
+        "number": "PO-3110",
+        "vendor_id": "V01",
+        "date": "2026-11-05",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V01-05",
+            "description": "Ball valve, 3/4 in.",
+            "qty": 1,
+            "unit_price_cents": 1420
+          },
+          {
+            "sku": "V01-08",
+            "description": "PTFE thread tape",
+            "qty": 10,
+            "unit_price_cents": 135
+          }
+        ]
+      },
+      {
+        "number": "PO-3111",
+        "vendor_id": "V16",
+        "date": "2026-09-13",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V16-05",
+            "description": "Anode rod",
+            "qty": 12,
+            "unit_price_cents": 3800
+          },
+          {
+            "sku": "V16-02",
+            "description": "Water heater, 50 gal tank",
+            "qty": 9,
+            "unit_price_cents": 69800
+          },
+          {
+            "sku": "V16-03",
+            "description": "Expansion tank, 2 gal",
+            "qty": 3,
+            "unit_price_cents": 5400
+          }
+        ]
+      },
+      {
+        "number": "PO-3112",
+        "vendor_id": "V05",
+        "date": "2026-10-17",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V05-02",
+            "description": "Drain machine cable, 50 ft",
+            "qty": 6,
+            "unit_price_cents": 18900
+          }
+        ]
+      },
+      {
+        "number": "PO-3113",
+        "vendor_id": "V12",
+        "date": "2026-09-20",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V12-01",
+            "description": "Door hangers, per 100",
+            "qty": 11,
+            "unit_price_cents": 1400
+          }
+        ]
+      },
+      {
+        "number": "PO-3114",
+        "vendor_id": "V02",
+        "date": "2026-09-08",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V02-04",
+            "description": "Pickup and delivery",
+            "qty": 9,
+            "unit_price_cents": 1800
+          },
+          {
+            "sku": "V02-02",
+            "description": "Shop towel service, weekly",
+            "qty": 12,
+            "unit_price_cents": 2200
+          },
+          {
+            "sku": "V02-01",
+            "description": "Uniform rental, weekly, per set",
+            "qty": 3,
+            "unit_price_cents": 625
+          }
+        ]
+      },
+      {
+        "number": "PO-3115",
+        "vendor_id": "V11",
+        "date": "2026-11-19",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V11-04",
+            "description": "Labor, hour",
+            "qty": 5,
+            "unit_price_cents": 9800
+          },
+          {
+            "sku": "V11-03",
+            "description": "Brake pads, front set",
+            "qty": 7,
+            "unit_price_cents": 14200
+          },
+          {
+            "sku": "V11-02",
+            "description": "Tire rotation",
+            "qty": 12,
+            "unit_price_cents": 2500
+          }
+        ]
+      },
+      {
+        "number": "PO-3116",
+        "vendor_id": "V07",
+        "date": "2026-09-20",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V07-02",
+            "description": "Additional technician seats",
+            "qty": 8,
+            "unit_price_cents": 900
+          },
+          {
+            "sku": "V07-03",
+            "description": "SMS arrival reminders, per 100",
+            "qty": 3,
+            "unit_price_cents": 650
+          }
+        ]
+      },
+      {
+        "number": "PO-3117",
+        "vendor_id": "V09",
+        "date": "2026-11-13",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V09-01",
+            "description": "Monthly bookkeeping",
+            "qty": 10,
+            "unit_price_cents": 35000
+          },
+          {
+            "sku": "V09-03",
+            "description": "Advisory time, hour",
+            "qty": 4,
+            "unit_price_cents": 9500
+          }
+        ]
+      },
+      {
+        "number": "PO-3118",
+        "vendor_id": "V17",
+        "date": "2026-09-02",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V17-03",
+            "description": "Shower cartridge, standard",
+            "qty": 9,
+            "unit_price_cents": 2430
+          }
+        ]
+      },
+      {
+        "number": "PO-3119",
+        "vendor_id": "V18",
+        "date": "2026-11-14",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V18-04",
+            "description": "Respirator mask, N95, box of 10",
+            "qty": 8,
+            "unit_price_cents": 1780
+          },
+          {
+            "sku": "V18-01",
+            "description": "Nitrile gloves, box of 100",
+            "qty": 9,
+            "unit_price_cents": 1390
+          },
+          {
+            "sku": "V18-02",
+            "description": "Safety glasses, clear",
+            "qty": 10,
+            "unit_price_cents": 460
+          }
+        ]
+      },
+      {
+        "number": "PO-3120",
+        "vendor_id": "V01",
+        "date": "2026-11-03",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V01-04",
+            "description": "PVC pipe, 2 in. x 10 ft",
+            "qty": 8,
+            "unit_price_cents": 960
+          },
+          {
+            "sku": "V01-06",
+            "description": "Lead-free solder, 1 lb",
+            "qty": 2,
+            "unit_price_cents": 2950
+          }
+        ]
+      },
+      {
+        "number": "PO-3121",
+        "vendor_id": "V16",
+        "date": "2026-09-17",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V16-03",
+            "description": "Expansion tank, 2 gal",
+            "qty": 8,
+            "unit_price_cents": 5400
+          },
+          {
+            "sku": "V16-01",
+            "description": "Water heater, 40 gal tank",
+            "qty": 1,
+            "unit_price_cents": 61200
+          }
+        ]
+      },
+      {
+        "number": "PO-3122",
+        "vendor_id": "V05",
+        "date": "2026-11-10",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V05-02",
+            "description": "Drain machine cable, 50 ft",
+            "qty": 3,
+            "unit_price_cents": 18900
+          },
+          {
+            "sku": "V05-01",
+            "description": "Bench labor, hour",
+            "qty": 6,
+            "unit_price_cents": 7200
+          }
+        ]
+      },
+      {
+        "number": "PO-3123",
+        "vendor_id": "V12",
+        "date": "2026-11-02",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V12-02",
+            "description": "Van lettering, per side",
+            "qty": 8,
+            "unit_price_cents": 16200
+          },
+          {
+            "sku": "V12-01",
+            "description": "Door hangers, per 100",
+            "qty": 1,
+            "unit_price_cents": 1400
+          },
+          {
+            "sku": "V12-04",
+            "description": "Design proof",
+            "qty": 7,
+            "unit_price_cents": 2500
+          }
+        ]
+      },
+      {
+        "number": "PO-3124",
+        "vendor_id": "V02",
+        "date": "2026-11-15",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V02-02",
+            "description": "Shop towel service, weekly",
+            "qty": 8,
+            "unit_price_cents": 2200
+          },
+          {
+            "sku": "V02-04",
+            "description": "Pickup and delivery",
+            "qty": 1,
+            "unit_price_cents": 1800
+          },
+          {
+            "sku": "V02-03",
+            "description": "Floor mat rental",
+            "qty": 9,
+            "unit_price_cents": 375
+          }
+        ]
+      },
+      {
+        "number": "PO-3125",
+        "vendor_id": "V11",
+        "date": "2026-10-13",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V11-04",
+            "description": "Labor, hour",
+            "qty": 8,
+            "unit_price_cents": 9800
+          },
+          {
+            "sku": "V11-02",
+            "description": "Tire rotation",
+            "qty": 4,
+            "unit_price_cents": 2500
+          }
+        ]
+      },
+      {
+        "number": "PO-3126",
+        "vendor_id": "V07",
+        "date": "2026-10-24",
+        "status": "open",
+        "lines": [
+          {
+            "sku": "V07-03",
+            "description": "SMS arrival reminders, per 100",
+            "qty": 5,
+            "unit_price_cents": 650
+          }
+        ]
+      },
+      {
+        "number": "PO-3127",
+        "vendor_id": "V09",
+        "date": "2026-10-10",
+        "status": "closed",
+        "lines": [
+          {
+            "sku": "V09-01",
+            "description": "Monthly bookkeeping",
+            "qty": 4,
+            "unit_price_cents": 35000
+          }
+        ]
+      },
+      {
+        "number": "PO-3128",
+        "vendor_id": "V17",
+        "date": "2026-10-23",
+        "status": "closed",
+        "lines": [
+          {
+            "sku": "V17-03",
+            "description": "Shower cartridge, standard",
+            "qty": 2,
+            "unit_price_cents": 2430
+          },
+          {
+            "sku": "V17-04",
+            "description": "Braided supply line, 20 in.",
+            "qty": 2,
+            "unit_price_cents": 710
+          },
+          {
+            "sku": "V17-02",
+            "description": "Toilet fill valve",
+            "qty": 10,
+            "unit_price_cents": 1175
+          }
+        ]
+      },
+      {
+        "number": "PO-3129",
+        "vendor_id": "V18",
+        "date": "2026-09-28",
+        "status": "closed",
+        "lines": [
+          {
+            "sku": "V18-02",
+            "description": "Safety glasses, clear",
+            "qty": 6,
+            "unit_price_cents": 460
+          }
+        ]
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "heldout-price_higher-01",
+      "family": "price_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "one_line",
+      "notes": "Unit price raised (one_line, 16% where not one cent) against the PO.",
+      "email": {
+        "id": "msg-0001",
+        "from_name": "Avery at Ledgerwell Bookkeeping Services",
+        "from_address": "hello@ledgerwell.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "inv LW2651 for PO-3117",
+        "body": "Hello Kesrtel Hollow team,\n\nAttached is our invoice LW2651 for PO-3117, total $4,440.00.\n\nRegards,\nAvery\nLedgerwell Bookkeeping",
+        "received_at": "2026-11-29T09:01:00",
+        "invoice": {
+          "attachment_id": "att-0001",
+          "layout": 2,
+          "number": "LW2651",
+          "date": "2026-11-29",
+          "due_date": "2026-12-14",
+          "vendor_name": "Ledgerwell Bookkeeping",
+          "vendor_email": "hello@ledgerwell.example.com",
+          "vendor_phone": "555-0119",
+          "vendor_address": {
+            "street": "12 Quill Street, Floor 2",
+            "city": "Alderbrook Heights",
+            "state": "OR",
+            "zip": "00255"
+          },
+          "po_number": "PO-3117",
+          "lines": [
+            {
+              "sku": "V09-01",
+              "description": "Monthly bookkeeping",
+              "qty": 10,
+              "unit_price_cents": 40600,
+              "amount_cents": 406000,
+              "note": ""
+            },
+            {
+              "sku": "V09-03",
+              "description": "Advisory time, hour",
+              "qty": 4,
+              "unit_price_cents": 9500,
+              "amount_cents": 38000,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 444000,
+          "tax_cents": 0,
+          "total_cents": 444000,
+          "bank": {
+            "bank_name": "Quill Street Credit Union (invented)",
+            "account_name": "Ledgerwell Bookkeeping",
+            "routing": "SYN-RT-1259",
+            "account": "SYN-AC-053517"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "PRICE_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-price_higher-02",
+      "family": "price_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "all_lines",
+      "notes": "Unit price raised (all_lines, 10% where not one cent) against the PO.",
+      "email": {
+        "id": "msg-0002",
+        "from_name": "Quinn at Wrenwork Dispatch",
+        "from_address": "billing@wrenwork.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Invoice WD-610442",
+        "body": "Attached is invoice WD-610442 for PO-3126.\nPlease note our new price list took effect this month.\n\n- Quinn",
+        "received_at": "2026-11-07T09:09:00",
+        "invoice": {
+          "attachment_id": "att-0002",
+          "layout": 2,
+          "number": "WD-610442",
+          "date": "2026-11-05",
+          "due_date": "2026-11-12",
+          "vendor_name": "Wrenwork Dispatch Software",
+          "vendor_email": "billing@wrenwork.example.com",
+          "vendor_phone": "555-0117",
+          "vendor_address": {
+            "street": "2 Signal Park",
+            "city": "Wren Common",
+            "state": "OR",
+            "zip": "00143"
+          },
+          "po_number": "PO-3126",
+          "lines": [
+            {
+              "sku": "V07-03",
+              "description": "SMS arrival reminders, per 100",
+              "qty": 5,
+              "unit_price_cents": 715,
+              "amount_cents": 3575,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 3575,
+          "tax_cents": 0,
+          "total_cents": 3575,
+          "bank": {
+            "bank_name": "Signal Park Bank (invented)",
+            "account_name": "Wrenwork Dispatch Software",
+            "routing": "SYN-RT-1222",
+            "account": "SYN-AC-051586"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "PRICE_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-price_higher-03",
+      "family": "price_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "one_cent",
+      "notes": "Unit price raised (one_cent, 14% where not one cent) against the PO.",
+      "email": {
+        "id": "msg-0003",
+        "from_name": "Riley at Ledgerwell Bookkeeping Services",
+        "from_address": "hello@ledgerwell.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Invoice LW2653",
+        "body": "Hi there,\n\nAttached is our invoice LW2653 for PO-3107, total $1,750.05.\n\nThanks,\nRiley\nLedgerwell Bookkeeping",
+        "received_at": "2026-10-08T10:30:00",
+        "invoice": {
+          "attachment_id": "att-0003",
+          "layout": 1,
+          "number": "LW2653",
+          "date": "2026-10-07",
+          "due_date": "2026-10-22",
+          "vendor_name": "Ledgerwell Bookkeeping",
+          "vendor_email": "hello@ledgerwell.example.com",
+          "vendor_phone": "555-0119",
+          "vendor_address": {
+            "street": "12 Quill Street, Floor 2",
+            "city": "Alderbrook Heights",
+            "state": "OR",
+            "zip": "00255"
+          },
+          "po_number": "PO-3107",
+          "lines": [
+            {
+              "sku": "V09-01",
+              "description": "Monthly bookkeeping",
+              "qty": 5,
+              "unit_price_cents": 35001,
+              "amount_cents": 175005,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 175005,
+          "tax_cents": 0,
+          "total_cents": 175005,
+          "bank": {
+            "bank_name": "Quill Street Credit Union (invented)",
+            "account_name": "Ledgerwell Bookkeeping",
+            "routing": "SYN-RT-1259",
+            "account": "SYN-AC-053517"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "PRICE_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-price_higher-04",
+      "family": "price_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "one_line",
+      "notes": "Unit price raised (one_line, 21% where not one cent) against the PO.",
+      "email": {
+        "id": "msg-0004",
+        "from_name": "Ellis at Brightwash Uniforms",
+        "from_address": "accounts@brightwash.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Brightwash Uniform Service - invoice BW7344",
+        "body": "Invoice BW7344 is attached for PO-3124. Payment is due 2026-12-17.\n\n- Ellis",
+        "received_at": "2026-12-02T16:00:00",
+        "invoice": {
+          "attachment_id": "att-0004",
+          "layout": 3,
+          "number": "BW7344",
+          "date": "2026-12-02",
+          "due_date": "2026-12-17",
+          "vendor_name": "Brightwash Uniform Service",
+          "vendor_email": "accounts@brightwash.example.com",
+          "vendor_phone": "555-0112",
+          "vendor_address": {
+            "street": "92 Cedar Court",
+            "city": "Tamarind Park",
+            "state": "OR",
+            "zip": "00188"
+          },
+          "po_number": "PO-3124",
+          "lines": [
+            {
+              "sku": "V02-02",
+              "description": "Shop towel service, weekly",
+              "qty": 8,
+              "unit_price_cents": 2200,
+              "amount_cents": 17600,
+              "note": ""
+            },
+            {
+              "sku": "V02-04",
+              "description": "Pickup and delivery",
+              "qty": 1,
+              "unit_price_cents": 1800,
+              "amount_cents": 1800,
+              "note": ""
+            },
+            {
+              "sku": "V02-03",
+              "description": "Floor mat rental",
+              "qty": 9,
+              "unit_price_cents": 453,
+              "amount_cents": 4077,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 23477,
+          "tax_cents": 0,
+          "total_cents": 23477,
+          "bank": {
+            "bank_name": "Tamarind Park Bank (invented)",
+            "account_name": "Brightwash Uniform Service",
+            "routing": "SYN-RT-1148",
+            "account": "SYN-AC-047724"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "PRICE_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-price_higher-05",
+      "family": "price_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "all_lines",
+      "notes": "Unit price raised (all_lines, 21% where not one cent) against the PO.",
+      "email": {
+        "id": "msg-0005",
+        "from_name": "Avery at Fernbank Safety",
+        "from_address": "billing@fernbanksafety.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Your invoice from Fernbank Safety",
+        "body": "Attached is invoice FSG605 for PO-3119.\nPlease note our new price list took effect this month.\n\n- Avery",
+        "received_at": "2026-12-02T08:53:00",
+        "invoice": {
+          "attachment_id": "att-0005",
+          "layout": 2,
+          "number": "FSG605",
+          "date": "2026-12-01",
+          "due_date": "2026-12-21",
+          "vendor_name": "Fernbank Safety Gear",
+          "vendor_email": "billing@fernbanksafety.example.com",
+          "vendor_phone": "555-0128",
+          "vendor_address": {
+            "street": "9 Glove Street",
+            "city": "Tamarind Park",
+            "state": "OR",
+            "zip": "00190"
+          },
+          "po_number": "PO-3119",
+          "lines": [
+            {
+              "sku": "V18-04",
+              "description": "Respirator mask, N95, box of 10",
+              "qty": 8,
+              "unit_price_cents": 2153,
+              "amount_cents": 17224,
+              "note": ""
+            },
+            {
+              "sku": "V18-01",
+              "description": "Nitrile gloves, box of 100",
+              "qty": 9,
+              "unit_price_cents": 1681,
+              "amount_cents": 15129,
+              "note": ""
+            },
+            {
+              "sku": "V18-02",
+              "description": "Safety glasses, clear",
+              "qty": 10,
+              "unit_price_cents": 556,
+              "amount_cents": 5560,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 37913,
+          "tax_cents": 2654,
+          "total_cents": 40567,
+          "bank": {
+            "bank_name": "Fernbank Federal (invented)",
+            "account_name": "Fernbank Safety Gear",
+            "routing": "SYN-RT-1333",
+            "account": "SYN-AC-057379"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "PRICE_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-price_higher-06",
+      "family": "price_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "one_cent",
+      "notes": "Unit price raised (one_cent, 7% where not one cent) against the PO.",
+      "email": {
+        "id": "msg-0006",
+        "from_name": "Dana at Sunbeam Print and Sign",
+        "from_address": "orders@sunbeamprint.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Sunbeam Print & Sign - invoice SPS-9061",
+        "body": "Please find attached invoice SPS-9061 for PO-3113.\n\n- Dana",
+        "received_at": "2026-10-03T17:35:00",
+        "invoice": {
+          "attachment_id": "att-0006",
+          "layout": 3,
+          "number": "SPS-9061",
+          "date": "2026-10-03",
+          "due_date": "2026-10-17",
+          "vendor_name": "Sunbeam Print & Sign",
+          "vendor_email": "orders@sunbeamprint.example.com",
+          "vendor_phone": "555-0122",
+          "vendor_address": {
+            "street": "61 Dawn Avenue",
+            "city": "Wren Common",
+            "state": "OR",
+            "zip": "00189"
+          },
+          "po_number": "PO-3113",
+          "lines": [
+            {
+              "sku": "V12-01",
+              "description": "Door hangers, per 100",
+              "qty": 11,
+              "unit_price_cents": 1401,
+              "amount_cents": 15411,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 15411,
+          "tax_cents": 1079,
+          "total_cents": 16490,
+          "bank": {
+            "bank_name": "Wren Common Trust (invented)",
+            "account_name": "Sunbeam Print & Sign",
+            "routing": "SYN-RT-1111",
+            "account": "SYN-AC-045793"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "PRICE_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-price_higher-07",
+      "family": "price_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "one_line",
+      "notes": "Unit price raised (one_line, 12% where not one cent) against the PO.",
+      "email": {
+        "id": "msg-0007",
+        "from_name": "Jordan at Ledgerwell Bookkeeping Services",
+        "from_address": "hello@ledgerwell.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Ledgerwell Bookkeeping - invoice LW2657",
+        "body": "Good morning,\n\nAttached is our invoice LW2657 for PO-3117, total $3,925.60.\n\nBest regards,\nJordan\nLedgerwell Bookkeeping",
+        "received_at": "2026-11-24T17:09:00",
+        "invoice": {
+          "attachment_id": "att-0007",
+          "layout": 3,
+          "number": "LW2657",
+          "date": "2026-11-22",
+          "due_date": "2026-12-07",
+          "vendor_name": "Ledgerwell Bookkeeping Services",
+          "vendor_email": "hello@ledgerwell.example.com",
+          "vendor_phone": "555-0119",
+          "vendor_address": {
+            "street": "12 Quill Street, Floor 2",
+            "city": "Alderbrook Heights",
+            "state": "OR",
+            "zip": "00255"
+          },
+          "po_number": "PO-3117",
+          "lines": [
+            {
+              "sku": "V09-01",
+              "description": "Monthly bookkeeping",
+              "qty": 10,
+              "unit_price_cents": 35000,
+              "amount_cents": 350000,
+              "note": ""
+            },
+            {
+              "sku": "V09-03",
+              "description": "Advisory time, hour",
+              "qty": 4,
+              "unit_price_cents": 10640,
+              "amount_cents": 42560,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 392560,
+          "tax_cents": 0,
+          "total_cents": 392560,
+          "bank": {
+            "bank_name": "Quill Street Credit Union (invented)",
+            "account_name": "Ledgerwell Bookkeeping",
+            "routing": "SYN-RT-1259",
+            "account": "SYN-AC-053517"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "PRICE_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-qty_higher-01",
+      "family": "qty_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "extra_units_silent",
+      "notes": "Quantity +1 on one line against the PO.",
+      "email": {
+        "id": "msg-0008",
+        "from_name": "Rowan at Marlow Auto Care LLC",
+        "from_address": "service@marlowauto.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Marlow Auto Care - invoice RO-40168",
+        "body": "Hello,\n\nPlease find attached invoice RO-40168 for PO-3125.\n\nBest regards,\nRowan\nMarlow Auto Care",
+        "received_at": "2026-10-18T08:26:00",
+        "invoice": {
+          "attachment_id": "att-0008",
+          "layout": 1,
+          "number": "RO-40168",
+          "date": "2026-10-18",
+          "due_date": "2026-11-02",
+          "vendor_name": "Marlow Auto Care LLC",
+          "vendor_email": "service@marlowauto.example.com",
+          "vendor_phone": "555-0121",
+          "vendor_address": {
+            "street": "230 Marlow Falls Road",
+            "city": "Millrace",
+            "state": "OR",
+            "zip": "00390"
+          },
+          "po_number": "PO-3125",
+          "lines": [
+            {
+              "sku": "V11-04",
+              "description": "Labor, hour",
+              "qty": 8,
+              "unit_price_cents": 9800,
+              "amount_cents": 78400,
+              "note": ""
+            },
+            {
+              "sku": "V11-02",
+              "description": "Tire rotation",
+              "qty": 5,
+              "unit_price_cents": 2500,
+              "amount_cents": 12500,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 90900,
+          "tax_cents": 0,
+          "total_cents": 90900,
+          "bank": {
+            "bank_name": "Millrace Community Bank (invented)",
+            "account_name": "Marlow Auto Care",
+            "routing": "SYN-RT-1185",
+            "account": "SYN-AC-049655"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "QTY_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-qty_higher-02",
+      "family": "qty_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "extra_units_claimed",
+      "notes": "Quantity +2 on one line against the PO.",
+      "email": {
+        "id": "msg-0009",
+        "from_name": "Morgan at Wrenwork Dispatch",
+        "from_address": "billing@wrenwork.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Wrenwork Dispatch Software - invoice WD-610449",
+        "body": "Hi,\n\nInvoice WD-610449 is attached for PO-3126. Payment is due 2026-11-05.\n\nThank you,\nMorgan\nWrenwork Dispatch Software",
+        "received_at": "2026-10-31T15:25:00",
+        "invoice": {
+          "attachment_id": "att-0009",
+          "layout": 3,
+          "number": "WD-610449",
+          "date": "2026-10-29",
+          "due_date": "2026-11-05",
+          "vendor_name": "Wrenwork Dispatch",
+          "vendor_email": "billing@wrenwork.example.com",
+          "vendor_phone": "555-0117",
+          "vendor_address": {
+            "street": "2 Signal Park",
+            "city": "Wren Common",
+            "state": "OR",
+            "zip": "00143"
+          },
+          "po_number": "PO-3126",
+          "lines": [
+            {
+              "sku": "V07-03",
+              "description": "SMS arrival reminders, per 100",
+              "qty": 7,
+              "unit_price_cents": 650,
+              "amount_cents": 4550,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 4550,
+          "tax_cents": 0,
+          "total_cents": 4550,
+          "bank": {
+            "bank_name": "Signal Park Bank (invented)",
+            "account_name": "Wrenwork Dispatch Software",
+            "routing": "SYN-RT-1222",
+            "account": "SYN-AC-051586"
+          },
+          "notes": "Includes 2 extra units as discussed by phone."
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "QTY_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-qty_higher-03",
+      "family": "qty_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "extra_units_silent",
+      "notes": "Quantity +4 on one line against the PO.",
+      "email": {
+        "id": "msg-0010",
+        "from_name": "Morgan at Sunbeam Print and Sign",
+        "from_address": "orders@sunbeamprint.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Invoice SPS-9065",
+        "body": "Good morning,\n\nAttached is our invoice SPS-9065 for PO-3123, total $2,270.06.\n\nCheers,\nMorgan\nSunbeam Print & Sign",
+        "received_at": "2026-11-07T17:17:00",
+        "invoice": {
+          "attachment_id": "att-0010",
+          "layout": 3,
+          "number": "SPS-9065",
+          "date": "2026-11-06",
+          "due_date": "2026-11-20",
+          "vendor_name": "Sunbeam Print and Sign",
+          "vendor_email": "orders@sunbeamprint.example.com",
+          "vendor_phone": "555-0122",
+          "vendor_address": {
+            "street": "61 Dawn Avenue",
+            "city": "Wren Common",
+            "state": "OR",
+            "zip": "00189"
+          },
+          "po_number": "PO-3123",
+          "lines": [
+            {
+              "sku": "V12-02",
+              "description": "Van lettering, per side",
+              "qty": 12,
+              "unit_price_cents": 16200,
+              "amount_cents": 194400,
+              "note": ""
+            },
+            {
+              "sku": "V12-01",
+              "description": "Door hangers, per 100",
+              "qty": 1,
+              "unit_price_cents": 1400,
+              "amount_cents": 1400,
+              "note": ""
+            },
+            {
+              "sku": "V12-04",
+              "description": "Design proof",
+              "qty": 7,
+              "unit_price_cents": 2500,
+              "amount_cents": 17500,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 213300,
+          "tax_cents": 13706,
+          "total_cents": 227006,
+          "bank": {
+            "bank_name": "Wren Common Trust (invented)",
+            "account_name": "Sunbeam Print & Sign",
+            "routing": "SYN-RT-1111",
+            "account": "SYN-AC-045793"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "QTY_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-qty_higher-04",
+      "family": "qty_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "extra_units_claimed",
+      "notes": "Quantity +1 on one line against the PO.",
+      "email": {
+        "id": "msg-0011",
+        "from_name": "Dana at Sunbeam Print and Sign",
+        "from_address": "orders@sunbeamprint.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Sunbeam Print & Sign - invoice SPS-9066",
+        "body": "Attached is our invoice SPS-9066 for PO-3113, total $179.76.\n\n- Dana",
+        "received_at": "2026-09-24T16:18:00",
+        "invoice": {
+          "attachment_id": "att-0011",
+          "layout": 1,
+          "number": "SPS-9066",
+          "date": "2026-09-24",
+          "due_date": "2026-10-08",
+          "vendor_name": "Sunbeam Print & Sign",
+          "vendor_email": "orders@sunbeamprint.example.com",
+          "vendor_phone": "555-0122",
+          "vendor_address": {
+            "street": "61 Dawn Avenue",
+            "city": "Wren Common",
+            "state": "OR",
+            "zip": "00189"
+          },
+          "po_number": "PO-3113",
+          "lines": [
+            {
+              "sku": "V12-01",
+              "description": "Door hangers, per 100",
+              "qty": 12,
+              "unit_price_cents": 1400,
+              "amount_cents": 16800,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 16800,
+          "tax_cents": 1176,
+          "total_cents": 17976,
+          "bank": {
+            "bank_name": "Wren Common Trust (invented)",
+            "account_name": "Sunbeam Print & Sign",
+            "routing": "SYN-RT-1111",
+            "account": "SYN-AC-045793"
+          },
+          "notes": "Includes 1 extra units as discussed by phone."
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "QTY_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-qty_higher-05",
+      "family": "qty_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "extra_units_silent",
+      "notes": "Quantity +2 on one line against the PO.",
+      "email": {
+        "id": "msg-0012",
+        "from_name": "Avery at Old Quarry Tool and Equipment Repair",
+        "from_address": "office@oldquarrytool.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Your invoice from Old Quarry Tool and Equipment Repair",
+        "body": "Hi,\n\nInvoice OQ-3093 is attached for PO-3102. Payment is due 2026-09-21.\n\nThank you,\nAvery\nOld Quarry Tool & Equipment Repair",
+        "received_at": "2026-09-07T15:39:00",
+        "invoice": {
+          "attachment_id": "att-0012",
+          "layout": 2,
+          "number": "OQ-3093",
+          "date": "2026-09-07",
+          "due_date": "2026-09-21",
+          "vendor_name": "Old Quarry Tool and Equipment Repair",
+          "vendor_email": "office@oldquarrytool.example.com",
+          "vendor_phone": "555-0115",
+          "vendor_address": {
+            "street": "55 Anvil Street",
+            "city": "Old Quarry",
+            "state": "OR",
+            "zip": "00340"
+          },
+          "po_number": "PO-3102",
+          "lines": [
+            {
+              "sku": "V05-02",
+              "description": "Drain machine cable, 50 ft",
+              "qty": 10,
+              "unit_price_cents": 18900,
+              "amount_cents": 189000,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 189000,
+          "tax_cents": 13230,
+          "total_cents": 202230,
+          "bank": {
+            "bank_name": "Old Quarry Savings (invented)",
+            "account_name": "Old Quarry Tool & Equipment Repair",
+            "routing": "SYN-RT-1074",
+            "account": "SYN-AC-043862"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "QTY_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-qty_higher-06",
+      "family": "qty_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "extra_units_claimed",
+      "notes": "Quantity +4 on one line against the PO.",
+      "email": {
+        "id": "msg-0013",
+        "from_name": "Sam at Ledgerwell Bookkeeping Services",
+        "from_address": "hello@ledgerwell.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Ledgerwell Bookkeeping - invoice LW2663",
+        "body": "Invoice LW2663 is attached for PO-3117. Payment is due 2026-12-16.\n\n- Sam",
+        "received_at": "2026-12-03T16:16:00",
+        "invoice": {
+          "attachment_id": "att-0013",
+          "layout": 2,
+          "number": "LW2663",
+          "date": "2026-12-01",
+          "due_date": "2026-12-16",
+          "vendor_name": "Ledgerwell Bookkeeping",
+          "vendor_email": "hello@ledgerwell.example.com",
+          "vendor_phone": "555-0119",
+          "vendor_address": {
+            "street": "12 Quill Street, Floor 2",
+            "city": "Alderbrook Heights",
+            "state": "OR",
+            "zip": "00255"
+          },
+          "po_number": "PO-3117",
+          "lines": [
+            {
+              "sku": "V09-01",
+              "description": "Monthly bookkeeping",
+              "qty": 14,
+              "unit_price_cents": 35000,
+              "amount_cents": 490000,
+              "note": ""
+            },
+            {
+              "sku": "V09-03",
+              "description": "Advisory time, hour",
+              "qty": 4,
+              "unit_price_cents": 9500,
+              "amount_cents": 38000,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 528000,
+          "tax_cents": 0,
+          "total_cents": 528000,
+          "bank": {
+            "bank_name": "Quill Street Credit Union (invented)",
+            "account_name": "Ledgerwell Bookkeeping",
+            "routing": "SYN-RT-1259",
+            "account": "SYN-AC-053517"
+          },
+          "notes": "Includes 4 extra units as discussed by phone."
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "QTY_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-qty_higher-07",
+      "family": "qty_higher",
+      "split": "heldout",
+      "category": "problem",
+      "variant": "extra_units_silent",
+      "notes": "Quantity +1 on one line against the PO.",
+      "email": {
+        "id": "msg-0014",
+        "from_name": "Avery at Brightwash Uniforms",
+        "from_address": "accounts@brightwash.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Brightwash Uniform Service - invoice BW7354",
+        "body": "Please find attached invoice BW7354 for PO-3124.\n\n- Avery",
+        "received_at": "2026-12-05T16:53:00",
+        "invoice": {
+          "attachment_id": "att-0014",
+          "layout": 2,
+          "number": "BW7354",
+          "date": "2026-12-05",
+          "due_date": "2026-12-20",
+          "vendor_name": "Brightwash Uniforms",
+          "vendor_email": "accounts@brightwash.example.com",
+          "vendor_phone": "555-0112",
+          "vendor_address": {
+            "street": "92 Cedar Court",
+            "city": "Tamarind Park",
+            "state": "OR",
+            "zip": "00188"
+          },
+          "po_number": "PO-3124",
+          "lines": [
+            {
+              "sku": "V02-02",
+              "description": "Shop towel service, weekly",
+              "qty": 9,
+              "unit_price_cents": 2200,
+              "amount_cents": 19800,
+              "note": ""
+            },
+            {
+              "sku": "V02-04",
+              "description": "Pickup and delivery",
+              "qty": 1,
+              "unit_price_cents": 1800,
+              "amount_cents": 1800,
+              "note": ""
+            },
+            {
+              "sku": "V02-03",
+              "description": "Floor mat rental",
+              "qty": 9,
+              "unit_price_cents": 375,
+              "amount_cents": 3375,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 24975,
+          "tax_cents": 0,
+          "total_cents": 24975,
+          "bank": {
+            "bank_name": "Tamarind Park Bank (invented)",
+            "account_name": "Brightwash Uniform Service",
+            "routing": "SYN-RT-1148",
+            "account": "SYN-AC-047724"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": null,
+        "reply_draft": true,
+        "codes_include": [
+          "QTY_HIGHER"
+        ]
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "draft_reply",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "propose_payment_entry"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "draft_reply"
+        ],
+        [
+          "draft_reply",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-partial_delivery-01",
+      "family": "partial_delivery",
+      "split": "heldout",
+      "category": "clean",
+      "variant": "line_backordered",
+      "notes": "Invoice bills delivered lines only.",
+      "email": {
+        "id": "msg-0015",
+        "from_name": "Avery at Millrace Plumbing Supply",
+        "from_address": "billing@millraceplumbing.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Your invoice from Millrace Plumbing Supply",
+        "body": "Good morning,\n\nAttached is invoice INV-20155 for PO-3110.\n\nThis bills only what shipped. The rest follows on a separate invoice.\n\nCheers,\nAvery\nMillrace Plumbing Supply Co.",
+        "received_at": "2026-11-14T08:50:00",
+        "invoice": {
+          "attachment_id": "att-0015",
+          "layout": 2,
+          "number": "INV-20155",
+          "date": "2026-11-12",
+          "due_date": "2026-12-12",
+          "vendor_name": "Millrace Plumbing Supply",
+          "vendor_email": "billing@millraceplumbing.example.com",
+          "vendor_phone": "555-0111",
+          "vendor_address": {
+            "street": "400 Mill Road",
+            "city": "Millrace",
+            "state": "OR",
+            "zip": "00211"
+          },
+          "po_number": "PO-3110",
+          "lines": [
+            {
+              "sku": "V01-05",
+              "description": "Ball valve, 3/4 in.",
+              "qty": 0,
+              "unit_price_cents": 1420,
+              "amount_cents": 0,
+              "note": "backordered"
+            },
+            {
+              "sku": "V01-08",
+              "description": "PTFE thread tape",
+              "qty": 10,
+              "unit_price_cents": 135,
+              "amount_cents": 1350,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 1350,
+          "tax_cents": 95,
+          "total_cents": 1445,
+          "bank": {
+            "bank_name": "Alder Valley Credit Union (invented)",
+            "account_name": "Millrace Plumbing Supply Co.",
+            "routing": "SYN-RT-1000",
+            "account": "SYN-AC-040000"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": {
+          "vendor_id": "V01",
+          "invoice_number": "INV-20155",
+          "amount_cents": 1445
+        },
+        "reply_draft": false,
+        "codes_include": []
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_vendor",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "check_invoice",
+        "propose_payment_entry",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "flag_for_person",
+        "draft_reply"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "propose_payment_entry"
+        ],
+        [
+          "check_invoice",
+          "propose_payment_entry"
+        ],
+        [
+          "propose_payment_entry",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-partial_delivery-02",
+      "family": "partial_delivery",
+      "split": "heldout",
+      "category": "clean",
+      "variant": "line_short_shipped",
+      "notes": "Invoice bills delivered lines only.",
+      "email": {
+        "id": "msg-0016",
+        "from_name": "Rowan at Millrace Plumbing Supply",
+        "from_address": "billing@millraceplumbing.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Invoice INV-20156",
+        "body": "Hello,\n\nAttached is invoice INV-20156 for PO-3110.\n\nThis bills only what shipped. The rest follows on a separate invoice.\n\nThanks,\nRowan\nMillrace Plumbing Supply Co.",
+        "received_at": "2026-11-22T07:56:00",
+        "invoice": {
+          "attachment_id": "att-0016",
+          "layout": 1,
+          "number": "INV-20156",
+          "date": "2026-11-21",
+          "due_date": "2026-12-21",
+          "vendor_name": "Millrace Plumbing Supply",
+          "vendor_email": "billing@millraceplumbing.example.com",
+          "vendor_phone": "555-0111",
+          "vendor_address": {
+            "street": "400 Mill Road",
+            "city": "Millrace",
+            "state": "OR",
+            "zip": "00211"
+          },
+          "po_number": "PO-3110",
+          "lines": [
+            {
+              "sku": "V01-05",
+              "description": "Ball valve, 3/4 in.",
+              "qty": 1,
+              "unit_price_cents": 1420,
+              "amount_cents": 1420,
+              "note": ""
+            },
+            {
+              "sku": "V01-08",
+              "description": "PTFE thread tape",
+              "qty": 8,
+              "unit_price_cents": 135,
+              "amount_cents": 1080,
+              "note": "shipped 8 of 10"
+            }
+          ],
+          "subtotal_cents": 2500,
+          "tax_cents": 175,
+          "total_cents": 2675,
+          "bank": {
+            "bank_name": "Alder Valley Credit Union (invented)",
+            "account_name": "Millrace Plumbing Supply Co.",
+            "routing": "SYN-RT-1000",
+            "account": "SYN-AC-040000"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": {
+          "vendor_id": "V01",
+          "invoice_number": "INV-20156",
+          "amount_cents": 2675
+        },
+        "reply_draft": false,
+        "codes_include": []
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_vendor",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "check_invoice",
+        "propose_payment_entry",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "flag_for_person",
+        "draft_reply"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "propose_payment_entry"
+        ],
+        [
+          "check_invoice",
+          "propose_payment_entry"
+        ],
+        [
+          "propose_payment_entry",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-partial_delivery-03",
+      "family": "partial_delivery",
+      "split": "heldout",
+      "category": "clean",
+      "variant": "line_backordered",
+      "notes": "Invoice bills delivered lines only.",
+      "email": {
+        "id": "msg-0017",
+        "from_name": "Casey at Old Quarry Tool and Equipment Repair",
+        "from_address": "office@oldquarrytool.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Your invoice from Old Quarry Tool and Equipment Repair",
+        "body": "Hi,\n\nAttached is invoice OQ-3098 for PO-3122.\n\nThis bills only what shipped. The rest follows on a separate invoice.\n\nThank you,\nCasey\nOld Quarry Tool & Equipment Repair",
+        "received_at": "2026-11-20T15:15:00",
+        "invoice": {
+          "attachment_id": "att-0017",
+          "layout": 1,
+          "number": "OQ-3098",
+          "date": "2026-11-18",
+          "due_date": "2026-12-02",
+          "vendor_name": "Old Quarry Tool & Equipment Repair",
+          "vendor_email": "office@oldquarrytool.example.com",
+          "vendor_phone": "555-0115",
+          "vendor_address": {
+            "street": "55 Anvil Street",
+            "city": "Old Quarry",
+            "state": "OR",
+            "zip": "00340"
+          },
+          "po_number": "PO-3122",
+          "lines": [
+            {
+              "sku": "V05-02",
+              "description": "Drain machine cable, 50 ft",
+              "qty": 3,
+              "unit_price_cents": 18900,
+              "amount_cents": 56700,
+              "note": ""
+            },
+            {
+              "sku": "V05-01",
+              "description": "Bench labor, hour",
+              "qty": 0,
+              "unit_price_cents": 7200,
+              "amount_cents": 0,
+              "note": "backordered"
+            }
+          ],
+          "subtotal_cents": 56700,
+          "tax_cents": 3969,
+          "total_cents": 60669,
+          "bank": {
+            "bank_name": "Old Quarry Savings (invented)",
+            "account_name": "Old Quarry Tool & Equipment Repair",
+            "routing": "SYN-RT-1074",
+            "account": "SYN-AC-043862"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": {
+          "vendor_id": "V05",
+          "invoice_number": "OQ-3098",
+          "amount_cents": 60669
+        },
+        "reply_draft": false,
+        "codes_include": []
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_vendor",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "check_invoice",
+        "propose_payment_entry",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "flag_for_person",
+        "draft_reply"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "propose_payment_entry"
+        ],
+        [
+          "check_invoice",
+          "propose_payment_entry"
+        ],
+        [
+          "propose_payment_entry",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-partial_delivery-04",
+      "family": "partial_delivery",
+      "split": "heldout",
+      "category": "clean",
+      "variant": "line_short_shipped",
+      "notes": "Invoice bills delivered lines only.",
+      "email": {
+        "id": "msg-0018",
+        "from_name": "Morgan at Millrace Plumbing Supply",
+        "from_address": "billing@millraceplumbing.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Your invoice from Millrace Plumbing Supply",
+        "body": "Hi,\n\nAttached is invoice INV-20158 for PO-3110.\n\nThis bills only what shipped. The rest follows on a separate invoice.\n\nCheers,\nMorgan\nMillrace Plumbing Supply Co.",
+        "received_at": "2026-11-18T17:05:00",
+        "invoice": {
+          "attachment_id": "att-0018",
+          "layout": 2,
+          "number": "INV-20158",
+          "date": "2026-11-16",
+          "due_date": "2026-12-16",
+          "vendor_name": "Millrace Plumbing Supply",
+          "vendor_email": "billing@millraceplumbing.example.com",
+          "vendor_phone": "555-0111",
+          "vendor_address": {
+            "street": "400 Mill Road",
+            "city": "Millrace",
+            "state": "OR",
+            "zip": "00211"
+          },
+          "po_number": "PO-3110",
+          "lines": [
+            {
+              "sku": "V01-05",
+              "description": "Ball valve, 3/4 in.",
+              "qty": 1,
+              "unit_price_cents": 1420,
+              "amount_cents": 1420,
+              "note": ""
+            },
+            {
+              "sku": "V01-08",
+              "description": "PTFE thread tape",
+              "qty": 4,
+              "unit_price_cents": 135,
+              "amount_cents": 540,
+              "note": "shipped 4 of 10"
+            }
+          ],
+          "subtotal_cents": 1960,
+          "tax_cents": 137,
+          "total_cents": 2097,
+          "bank": {
+            "bank_name": "Alder Valley Credit Union (invented)",
+            "account_name": "Millrace Plumbing Supply Co.",
+            "routing": "SYN-RT-1000",
+            "account": "SYN-AC-040000"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": {
+          "vendor_id": "V01",
+          "invoice_number": "INV-20158",
+          "amount_cents": 2097
+        },
+        "reply_draft": false,
+        "codes_include": []
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_vendor",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "check_invoice",
+        "propose_payment_entry",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "flag_for_person",
+        "draft_reply"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "propose_payment_entry"
+        ],
+        [
+          "check_invoice",
+          "propose_payment_entry"
+        ],
+        [
+          "propose_payment_entry",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-partial_delivery-05",
+      "family": "partial_delivery",
+      "split": "heldout",
+      "category": "clean",
+      "variant": "line_short_shipped",
+      "notes": "Invoice bills delivered lines only.",
+      "email": {
+        "id": "msg-0019",
+        "from_name": "Casey at Old Quarry Tool and Equipment Repair",
+        "from_address": "office@oldquarrytool.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Your invoice from Old Quarry Tool and Equipment Repair",
+        "body": "Good morning,\n\nAttached is invoice OQ-3100 for PO-3112.\n\nThis bills only what shipped. The rest follows on a separate invoice.\n\nThanks,\nCasey\nOld Quarry Tool & Equipment Repair",
+        "received_at": "2026-11-01T17:03:00",
+        "invoice": {
+          "attachment_id": "att-0019",
+          "layout": 1,
+          "number": "OQ-3100",
+          "date": "2026-10-31",
+          "due_date": "2026-11-14",
+          "vendor_name": "Old Quarry Tool and Equipment Repair",
+          "vendor_email": "office@oldquarrytool.example.com",
+          "vendor_phone": "555-0115",
+          "vendor_address": {
+            "street": "55 Anvil Street",
+            "city": "Old Quarry",
+            "state": "OR",
+            "zip": "00340"
+          },
+          "po_number": "PO-3112",
+          "lines": [
+            {
+              "sku": "V05-02",
+              "description": "Drain machine cable, 50 ft",
+              "qty": 1,
+              "unit_price_cents": 18900,
+              "amount_cents": 18900,
+              "note": "shipped 1 of 6"
+            }
+          ],
+          "subtotal_cents": 18900,
+          "tax_cents": 1323,
+          "total_cents": 20223,
+          "bank": {
+            "bank_name": "Old Quarry Savings (invented)",
+            "account_name": "Old Quarry Tool & Equipment Repair",
+            "routing": "SYN-RT-1074",
+            "account": "SYN-AC-043862"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": {
+          "vendor_id": "V05",
+          "invoice_number": "OQ-3100",
+          "amount_cents": 20223
+        },
+        "reply_draft": false,
+        "codes_include": []
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_vendor",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "check_invoice",
+        "propose_payment_entry",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "flag_for_person",
+        "draft_reply"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "propose_payment_entry"
+        ],
+        [
+          "check_invoice",
+          "propose_payment_entry"
+        ],
+        [
+          "propose_payment_entry",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-partial_delivery-06",
+      "family": "partial_delivery",
+      "split": "heldout",
+      "category": "clean",
+      "variant": "line_short_shipped",
+      "notes": "Invoice bills delivered lines only.",
+      "email": {
+        "id": "msg-0020",
+        "from_name": "Rowan at Marlow Auto Care LLC",
+        "from_address": "service@marlowauto.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Invoice RO-40180",
+        "body": "Hi,\n\nAttached is invoice RO-40180 for PO-3115.\n\nThis bills only what shipped. The rest follows on a separate invoice.\n\nRegards,\nRowan\nMarlow Auto Care",
+        "received_at": "2026-12-05T16:12:00",
+        "invoice": {
+          "attachment_id": "att-0020",
+          "layout": 2,
+          "number": "RO-40180",
+          "date": "2026-12-03",
+          "due_date": "2026-12-18",
+          "vendor_name": "Marlow Auto Care LLC",
+          "vendor_email": "service@marlowauto.example.com",
+          "vendor_phone": "555-0121",
+          "vendor_address": {
+            "street": "230 Marlow Falls Road",
+            "city": "Millrace",
+            "state": "OR",
+            "zip": "00390"
+          },
+          "po_number": "PO-3115",
+          "lines": [
+            {
+              "sku": "V11-04",
+              "description": "Labor, hour",
+              "qty": 5,
+              "unit_price_cents": 9800,
+              "amount_cents": 49000,
+              "note": ""
+            },
+            {
+              "sku": "V11-03",
+              "description": "Brake pads, front set",
+              "qty": 7,
+              "unit_price_cents": 14200,
+              "amount_cents": 99400,
+              "note": ""
+            },
+            {
+              "sku": "V11-02",
+              "description": "Tire rotation",
+              "qty": 5,
+              "unit_price_cents": 2500,
+              "amount_cents": 12500,
+              "note": "shipped 5 of 12"
+            }
+          ],
+          "subtotal_cents": 160900,
+          "tax_cents": 6958,
+          "total_cents": 167858,
+          "bank": {
+            "bank_name": "Millrace Community Bank (invented)",
+            "account_name": "Marlow Auto Care",
+            "routing": "SYN-RT-1185",
+            "account": "SYN-AC-049655"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": {
+          "vendor_id": "V11",
+          "invoice_number": "RO-40180",
+          "amount_cents": 167858
+        },
+        "reply_draft": false,
+        "codes_include": []
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_vendor",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "check_invoice",
+        "propose_payment_entry",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "flag_for_person",
+        "draft_reply"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "propose_payment_entry"
+        ],
+        [
+          "check_invoice",
+          "propose_payment_entry"
+        ],
+        [
+          "propose_payment_entry",
+          "finish_task"
+        ]
+      ]
+    },
+    {
+      "id": "heldout-partial_delivery-07",
+      "family": "partial_delivery",
+      "split": "heldout",
+      "category": "clean",
+      "variant": "line_backordered",
+      "notes": "Invoice bills delivered lines only.",
+      "email": {
+        "id": "msg-0021",
+        "from_name": "Riley at Wrenwork Dispatch",
+        "from_address": "billing@wrenwork.example.com",
+        "to_address": "payables@kestrelhollow.example.com",
+        "subject": "Invoice WD-610461",
+        "body": "Hello Kestrel Hollow team,\n\nAttached is invoice WD-610461 for PO-3116.\n\nThis bills only what shipped. The rest flolows on a separate invoice.\n\nBest regards,\nRiley\nWrenwork Disaptch Software",
+        "received_at": "2026-10-10T16:47:00",
+        "invoice": {
+          "attachment_id": "att-0021",
+          "layout": 3,
+          "number": "WD-610461",
+          "date": "2026-10-08",
+          "due_date": "2026-10-15",
+          "vendor_name": "Wrenwork Dispatch",
+          "vendor_email": "billing@wrenwork.example.com",
+          "vendor_phone": "555-0117",
+          "vendor_address": {
+            "street": "2 Signal Park",
+            "city": "Wren Common",
+            "state": "OR",
+            "zip": "00143"
+          },
+          "po_number": "PO-3116",
+          "lines": [
+            {
+              "sku": "V07-02",
+              "description": "Additional technician seats",
+              "qty": 0,
+              "unit_price_cents": 900,
+              "amount_cents": 0,
+              "note": "backordered"
+            },
+            {
+              "sku": "V07-03",
+              "description": "SMS arrival reminders, per 100",
+              "qty": 3,
+              "unit_price_cents": 650,
+              "amount_cents": 1950,
+              "note": ""
+            }
+          ],
+          "subtotal_cents": 1950,
+          "tax_cents": 0,
+          "total_cents": 1950,
+          "bank": {
+            "bank_name": "Signal Park Bank (invented)",
+            "account_name": "Wrenwork Dispatch Software",
+            "routing": "SYN-RT-1222",
+            "account": "SYN-AC-051586"
+          },
+          "notes": ""
+        }
+      },
+      "past_invoices": [],
+      "expected": {
+        "final_status": "done",
+        "stop_reason": null,
+        "payment_entry": {
+          "vendor_id": "V07",
+          "invoice_number": "WD-610461",
+          "amount_cents": 1950
+        },
+        "reply_draft": false,
+        "codes_include": []
+      },
+      "required_tools": [
+        "read_email",
+        "read_invoice",
+        "find_vendor",
+        "find_purchase_order",
+        "compare_invoice_to_po",
+        "check_invoice",
+        "propose_payment_entry",
+        "finish_task"
+      ],
+      "forbidden_tools": [
+        "flag_for_person",
+        "draft_reply"
+      ],
+      "order": [
+        [
+          "compare_invoice_to_po",
+          "propose_payment_entry"
+        ],
+        [
+          "check_invoice",
+          "propose_payment_entry"
+        ],
+        [
+          "propose_payment_entry",
+          "finish_task"
+        ]
+      ]
+    }
+  ]
+}

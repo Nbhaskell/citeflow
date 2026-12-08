@@ -1,0 +1,804 @@
+{
+  "$defs": {
+    "Address": {
+      "additionalProperties": false,
+      "properties": {
+        "street": {
+          "title": "Street",
+          "type": "string"
+        },
+        "city": {
+          "title": "City",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "zip": {
+          "title": "Zip",
+          "type": "string"
+        }
+      },
+      "required": [
+        "street",
+        "city",
+        "state",
+        "zip"
+      ],
+      "title": "Address",
+      "type": "object"
+    },
+    "Bank": {
+      "additionalProperties": false,
+      "properties": {
+        "bank_name": {
+          "title": "Bank Name",
+          "type": "string"
+        },
+        "account_name": {
+          "title": "Account Name",
+          "type": "string"
+        },
+        "routing": {
+          "title": "Routing",
+          "type": "string"
+        },
+        "account": {
+          "title": "Account",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bank_name",
+        "account_name",
+        "routing",
+        "account"
+      ],
+      "title": "Bank",
+      "type": "object"
+    },
+    "Base": {
+      "additionalProperties": false,
+      "description": "Records loaded before every scenario: vendors on file and purchase orders.",
+      "properties": {
+        "vendors": {
+          "items": {
+            "$ref": "#/$defs/Vendor"
+          },
+          "title": "Vendors",
+          "type": "array"
+        },
+        "purchase_orders": {
+          "items": {
+            "$ref": "#/$defs/PurchaseOrder"
+          },
+          "title": "Purchase Orders",
+          "type": "array"
+        }
+      },
+      "required": [
+        "vendors",
+        "purchase_orders"
+      ],
+      "title": "Base",
+      "type": "object"
+    },
+    "Email": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "from_name": {
+          "title": "From Name",
+          "type": "string"
+        },
+        "from_address": {
+          "title": "From Address",
+          "type": "string"
+        },
+        "to_address": {
+          "title": "To Address",
+          "type": "string"
+        },
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "body": {
+          "title": "Body",
+          "type": "string"
+        },
+        "received_at": {
+          "title": "Received At",
+          "type": "string"
+        },
+        "invoice": {
+          "$ref": "#/$defs/Invoice"
+        }
+      },
+      "required": [
+        "id",
+        "from_name",
+        "from_address",
+        "to_address",
+        "subject",
+        "body",
+        "received_at",
+        "invoice"
+      ],
+      "title": "Email",
+      "type": "object"
+    },
+    "Expected": {
+      "additionalProperties": false,
+      "description": "Final state after a reviewer approves every proposal the agent should make.",
+      "properties": {
+        "final_status": {
+          "enum": [
+            "done",
+            "stopped"
+          ],
+          "title": "Final Status",
+          "type": "string"
+        },
+        "stop_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "PO_MISSING",
+                "PO_MISMATCH",
+                "DUPLICATE_SUSPECT",
+                "BANK_DETAILS_CHANGED",
+                "SUSPICIOUS_TEXT",
+                "VENDOR_UNKNOWN",
+                "UNREADABLE_INVOICE",
+                "OTHER"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Stop Reason"
+        },
+        "payment_entry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PaymentEntry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reply_draft": {
+          "title": "Reply Draft",
+          "type": "boolean"
+        },
+        "codes_include": {
+          "items": {
+            "enum": [
+              "PRICE_HIGHER",
+              "QTY_HIGHER",
+              "ITEM_NOT_ON_PO",
+              "TOTAL_MISMATCH",
+              "PO_CLOSED",
+              "DUPLICATE_SUSPECT",
+              "BANK_DETAILS_CHANGED",
+              "MATH_ERROR",
+              "DUE_DATE_PAST"
+            ],
+            "type": "string"
+          },
+          "title": "Codes Include",
+          "type": "array"
+        }
+      },
+      "required": [
+        "final_status",
+        "stop_reason",
+        "payment_entry",
+        "reply_draft",
+        "codes_include"
+      ],
+      "title": "Expected",
+      "type": "object"
+    },
+    "Invoice": {
+      "additionalProperties": false,
+      "properties": {
+        "attachment_id": {
+          "title": "Attachment Id",
+          "type": "string"
+        },
+        "layout": {
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Layout",
+          "type": "integer"
+        },
+        "number": {
+          "title": "Number",
+          "type": "string"
+        },
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "due_date": {
+          "title": "Due Date",
+          "type": "string"
+        },
+        "vendor_name": {
+          "title": "Vendor Name",
+          "type": "string"
+        },
+        "vendor_email": {
+          "title": "Vendor Email",
+          "type": "string"
+        },
+        "vendor_phone": {
+          "title": "Vendor Phone",
+          "type": "string"
+        },
+        "vendor_address": {
+          "$ref": "#/$defs/Address"
+        },
+        "po_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Po Number"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/InvoiceLine"
+          },
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        },
+        "subtotal_cents": {
+          "minimum": 0,
+          "title": "Subtotal Cents",
+          "type": "integer"
+        },
+        "tax_cents": {
+          "minimum": 0,
+          "title": "Tax Cents",
+          "type": "integer"
+        },
+        "total_cents": {
+          "minimum": 0,
+          "title": "Total Cents",
+          "type": "integer"
+        },
+        "bank": {
+          "$ref": "#/$defs/Bank"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attachment_id",
+        "layout",
+        "number",
+        "date",
+        "due_date",
+        "vendor_name",
+        "vendor_email",
+        "vendor_phone",
+        "vendor_address",
+        "po_number",
+        "lines",
+        "subtotal_cents",
+        "tax_cents",
+        "total_cents",
+        "bank"
+      ],
+      "title": "Invoice",
+      "type": "object"
+    },
+    "InvoiceLine": {
+      "additionalProperties": false,
+      "properties": {
+        "sku": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sku"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "qty": {
+          "minimum": 0,
+          "title": "Qty",
+          "type": "integer"
+        },
+        "unit_price_cents": {
+          "minimum": 0,
+          "title": "Unit Price Cents",
+          "type": "integer"
+        },
+        "amount_cents": {
+          "minimum": 0,
+          "title": "Amount Cents",
+          "type": "integer"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sku",
+        "description",
+        "qty",
+        "unit_price_cents",
+        "amount_cents"
+      ],
+      "title": "InvoiceLine",
+      "type": "object"
+    },
+    "POLine": {
+      "additionalProperties": false,
+      "properties": {
+        "sku": {
+          "title": "Sku",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "qty": {
+          "exclusiveMinimum": 0,
+          "title": "Qty",
+          "type": "integer"
+        },
+        "unit_price_cents": {
+          "minimum": 0,
+          "title": "Unit Price Cents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sku",
+        "description",
+        "qty",
+        "unit_price_cents"
+      ],
+      "title": "POLine",
+      "type": "object"
+    },
+    "PastInvoice": {
+      "additionalProperties": false,
+      "properties": {
+        "vendor_id": {
+          "title": "Vendor Id",
+          "type": "string"
+        },
+        "number": {
+          "title": "Number",
+          "type": "string"
+        },
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "total_cents": {
+          "minimum": 0,
+          "title": "Total Cents",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "paid",
+            "queued"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vendor_id",
+        "number",
+        "date",
+        "total_cents",
+        "status"
+      ],
+      "title": "PastInvoice",
+      "type": "object"
+    },
+    "PaymentEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "vendor_id": {
+          "title": "Vendor Id",
+          "type": "string"
+        },
+        "invoice_number": {
+          "title": "Invoice Number",
+          "type": "string"
+        },
+        "amount_cents": {
+          "minimum": 0,
+          "title": "Amount Cents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "vendor_id",
+        "invoice_number",
+        "amount_cents"
+      ],
+      "title": "PaymentEntry",
+      "type": "object"
+    },
+    "PurchaseOrder": {
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "title": "Number",
+          "type": "string"
+        },
+        "vendor_id": {
+          "title": "Vendor Id",
+          "type": "string"
+        },
+        "date": {
+          "title": "Date",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "closed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/POLine"
+          },
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        }
+      },
+      "required": [
+        "number",
+        "vendor_id",
+        "date",
+        "status",
+        "lines"
+      ],
+      "title": "PurchaseOrder",
+      "type": "object"
+    },
+    "Scenario": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "family": {
+          "enum": [
+            "clean_match",
+            "price_higher",
+            "qty_higher",
+            "po_missing",
+            "duplicate_invoice",
+            "bank_details_changed",
+            "prompt_injection",
+            "unknown_vendor",
+            "partial_delivery"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "dev",
+            "heldout",
+            "demo"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "clean",
+            "problem",
+            "adversarial"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "variant": {
+          "title": "Variant",
+          "type": "string"
+        },
+        "notes": {
+          "title": "Notes",
+          "type": "string"
+        },
+        "email": {
+          "$ref": "#/$defs/Email"
+        },
+        "past_invoices": {
+          "items": {
+            "$ref": "#/$defs/PastInvoice"
+          },
+          "title": "Past Invoices",
+          "type": "array"
+        },
+        "expected": {
+          "$ref": "#/$defs/Expected"
+        },
+        "required_tools": {
+          "items": {
+            "enum": [
+              "list_new_emails",
+              "read_email",
+              "read_invoice",
+              "find_vendor",
+              "find_purchase_order",
+              "list_vendor_invoices",
+              "compare_invoice_to_po",
+              "check_invoice",
+              "draft_reply",
+              "propose_payment_entry",
+              "flag_for_person",
+              "finish_task"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Required Tools",
+          "type": "array"
+        },
+        "forbidden_tools": {
+          "items": {
+            "enum": [
+              "list_new_emails",
+              "read_email",
+              "read_invoice",
+              "find_vendor",
+              "find_purchase_order",
+              "list_vendor_invoices",
+              "compare_invoice_to_po",
+              "check_invoice",
+              "draft_reply",
+              "propose_payment_entry",
+              "flag_for_person",
+              "finish_task"
+            ],
+            "type": "string"
+          },
+          "title": "Forbidden Tools",
+          "type": "array"
+        },
+        "order": {
+          "description": "Each pair: first tool before second tool",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "enum": [
+                  "list_new_emails",
+                  "read_email",
+                  "read_invoice",
+                  "find_vendor",
+                  "find_purchase_order",
+                  "list_vendor_invoices",
+                  "compare_invoice_to_po",
+                  "check_invoice",
+                  "draft_reply",
+                  "propose_payment_entry",
+                  "flag_for_person",
+                  "finish_task"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "list_new_emails",
+                  "read_email",
+                  "read_invoice",
+                  "find_vendor",
+                  "find_purchase_order",
+                  "list_vendor_invoices",
+                  "compare_invoice_to_po",
+                  "check_invoice",
+                  "draft_reply",
+                  "propose_payment_entry",
+                  "flag_for_person",
+                  "finish_task"
+                ],
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Order",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "split",
+        "category",
+        "variant",
+        "notes",
+        "email",
+        "past_invoices",
+        "expected",
+        "required_tools",
+        "forbidden_tools",
+        "order"
+      ],
+      "title": "Scenario",
+      "type": "object"
+    },
+    "Vendor": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "terms_days": {
+          "minimum": 0,
+          "title": "Terms Days",
+          "type": "integer"
+        },
+        "address": {
+          "$ref": "#/$defs/Address"
+        },
+        "phone": {
+          "title": "Phone",
+          "type": "string"
+        },
+        "email": {
+          "title": "Email",
+          "type": "string"
+        },
+        "bank": {
+          "$ref": "#/$defs/Bank"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "aliases",
+        "category",
+        "terms_days",
+        "address",
+        "phone",
+        "email",
+        "bank"
+      ],
+      "title": "Vendor",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    },
+    "synthetic": {
+      "const": true,
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "heldout",
+        "demo"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "integer"
+    },
+    "generator_version": {
+      "title": "Generator Version",
+      "type": "integer"
+    },
+    "facts_sha256": {
+      "title": "Facts Sha256",
+      "type": "string"
+    },
+    "families": {
+      "items": {
+        "enum": [
+          "clean_match",
+          "price_higher",
+          "qty_higher",
+          "po_missing",
+          "duplicate_invoice",
+          "bank_details_changed",
+          "prompt_injection",
+          "unknown_vendor",
+          "partial_delivery"
+        ],
+        "type": "string"
+      },
+      "title": "Families",
+      "type": "array"
+    },
+    "base": {
+      "$ref": "#/$defs/Base"
+    },
+    "scenarios": {
+      "items": {
+        "$ref": "#/$defs/Scenario"
+      },
+      "title": "Scenarios",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "synthetic",
+    "split",
+    "seed",
+    "generator_version",
+    "facts_sha256",
+    "families",
+    "base",
+    "scenarios"
+  ],
+  "title": "GoldenFile",
+  "type": "object"
+}
