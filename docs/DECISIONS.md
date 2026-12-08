@@ -45,3 +45,6 @@ The Vite project is written by hand (no `npm create`). Versions are pinned exact
 
 ### D-014. CI runs lint and tests only
 `.github/workflows/ci.yml` has two jobs. Python: ruff check, ruff format check, mypy, pytest, the personal-information check over all files, and the secret scan over the full history (`fetch-depth: 0`). Web: lint, typecheck, Vitest, and a regenerate-and-diff of the API types. No model or network is needed beyond the pinned gitleaks download. Actions pinned to major tags `actions/checkout@v7`, `setup-python@v7`, `setup-node@v7` (latest on 2026-12-08). The pins were installed into a fresh virtual environment (`pip check` clean, 95 tests passed) and the web steps run locally with `npm ci` before this commit. The first CI run is recorded after the repository is created on GitHub.
+
+### D-015. First CI result
+The repository was created on GitHub as private on 2026-12-08. The first CI run, on commit `e24e1ce`, passed: Python job 27 seconds, web job 50 seconds, about 54 seconds in total.

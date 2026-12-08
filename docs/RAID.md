@@ -40,7 +40,7 @@ Something that is a problem now.
 | Id | Issue | Raised | Action | Status |
 |---|---|---|---|---|
 | I-01 | The development-only MPL-2.0 and CC-BY-4.0 packages (`pathspec`, `lightningcss`, `caniuse-lite`) need a recorded acceptance | 2026-12-08 | Confirm or reject; update `DECISIONS.md` D-005 and D-010 | Open |
-| I-02 | The repository is not on GitHub yet, so CI has not run | 2026-12-08 | Create the private repository and record the first CI result | Open |
+| I-02 | The repository is not on GitHub yet, so CI has not run | 2026-12-08 | Private repository created; first CI run passed (DECISIONS D-015) | Closed 2026-12-08 |
 | I-03 | No Jira project exists for CiteFlow; the Jira connector cannot create projects or boards | 2026-12-08 | Create the project in Jira, then add the phase epics and the Phase 1 tasks | Open |
 
 ## Dependencies
@@ -54,4 +54,4 @@ Something outside this repository that the project needs.
 | D-03 | MCP Python SDK, license checked | Phase 4 | Not installed |
 | D-04 | Container host with a persistent volume and HTTPS | Phase 9 | Not chosen |
 | D-05 | `synthetic-business-universe` and `qa-eval-harness` skills | Phase 1, Phase 8 | Available |
-| D-06 | GitHub repository and Actions | Phase 0 close | Not created |
+| D-06 | GitHub repository and Actions | Phase 0 close | In place (private, 2026-12-08) |
