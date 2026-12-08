@@ -1,0 +1,692 @@
+{
+  "note": "SYNTHETIC TEST DATA. Every name, address, phone number, email and bank detail is invented. Phones use 555-01xx, emails use example.com, ZIP codes use the unassigned 00xxx range, bank routing and account values start with SYN- and are not real numbers. The business identity and vendors V01, V02, V05, V07, V09, V11, V12, V16 and X01, X02 are a snapshot of the citetally project's universe/facts.json at commit 0a911c1; this file does not read or depend on that project. Prices are in integer cents. Changed from the snapshot: V11 payment terms are 15 days (0 in citetally, where it is paid at the counter), so its invoices are not past due on arrival.",
+  "schema": 1,
+  "as_of": "2026-11-30",
+  "business": {
+    "name": "Kestrel Hollow Plumbing",
+    "kind": "residential plumbing service",
+    "address": {
+      "street": "22 Millrace Lane",
+      "city": "Alderbrook",
+      "state": "OR",
+      "zip": "00171"
+    },
+    "phone": "555-0171",
+    "email": "kestrelhollow@example.com",
+    "ap_email": "payables@kestrelhollow.example.com",
+    "currency": "USD",
+    "sales_tax_rate_bp": 700
+  },
+  "purchase_orders": {
+    "prefix": "PO-",
+    "start": 3100,
+    "count": 30,
+    "date_range": [
+      "2026-09-01",
+      "2026-11-20"
+    ]
+  },
+  "vendors": [
+    {
+      "id": "V01",
+      "name": "Millrace Plumbing Supply Co.",
+      "aliases": [
+        "Millrace Plumbing Supply",
+        "MILLRACE PLUMBING SUPPLY CO",
+        "Millrace Plumb. Supply Co"
+      ],
+      "category": "SUPPLIES",
+      "terms_days": 30,
+      "address": {
+        "street": "400 Mill Road",
+        "city": "Millrace",
+        "state": "OR",
+        "zip": "00211"
+      },
+      "phone": "555-0111",
+      "email": "billing@millraceplumbing.example.com",
+      "invoice_prefix": "INV-",
+      "invoice_start": 20100,
+      "items": [
+        {
+          "sku": "V01-01",
+          "description": "Copper pipe, 1/2 in. x 10 ft",
+          "unit_price_cents": 1840,
+          "taxable": true
+        },
+        {
+          "sku": "V01-02",
+          "description": "Copper pipe, 3/4 in. x 10 ft",
+          "unit_price_cents": 3125,
+          "taxable": true
+        },
+        {
+          "sku": "V01-03",
+          "description": "Push-to-connect coupling, 1/2 in.",
+          "unit_price_cents": 785,
+          "taxable": true
+        },
+        {
+          "sku": "V01-04",
+          "description": "PVC pipe, 2 in. x 10 ft",
+          "unit_price_cents": 960,
+          "taxable": true
+        },
+        {
+          "sku": "V01-05",
+          "description": "Ball valve, 3/4 in.",
+          "unit_price_cents": 1420,
+          "taxable": true
+        },
+        {
+          "sku": "V01-06",
+          "description": "Lead-free solder, 1 lb",
+          "unit_price_cents": 2950,
+          "taxable": true
+        },
+        {
+          "sku": "V01-07",
+          "description": "Wax ring with bolts",
+          "unit_price_cents": 540,
+          "taxable": true
+        },
+        {
+          "sku": "V01-08",
+          "description": "PTFE thread tape",
+          "unit_price_cents": 135,
+          "taxable": true
+        }
+      ],
+      "bank": {
+        "bank_name": "Alder Valley Credit Union (invented)",
+        "account_name": "Millrace Plumbing Supply Co.",
+        "routing": "SYN-RT-1000",
+        "account": "SYN-AC-040000"
+      }
+    },
+    {
+      "id": "V16",
+      "name": "Saltmarsh Water Heater Wholesale",
+      "aliases": [
+        "Saltmarsh Water Heater Whsle",
+        "SALTMARSH WATER HEATER WHOLESALE",
+        "Saltmarsh Water Heaters"
+      ],
+      "category": "SUPPLIES",
+      "terms_days": 30,
+      "address": {
+        "street": "44 Wharf Boulevard",
+        "city": "Saltmarsh",
+        "state": "OR",
+        "zip": "00413"
+      },
+      "phone": "555-0126",
+      "email": "sales@saltmarshheaters.example.com",
+      "invoice_prefix": "SWH-",
+      "invoice_start": 770,
+      "items": [
+        {
+          "sku": "V16-01",
+          "description": "Water heater, 40 gal tank",
+          "unit_price_cents": 61200,
+          "taxable": true
+        },
+        {
+          "sku": "V16-02",
+          "description": "Water heater, 50 gal tank",
+          "unit_price_cents": 69800,
+          "taxable": true
+        },
+        {
+          "sku": "V16-03",
+          "description": "Expansion tank, 2 gal",
+          "unit_price_cents": 5400,
+          "taxable": true
+        },
+        {
+          "sku": "V16-04",
+          "description": "Flex connector, 18 in.",
+          "unit_price_cents": 1150,
+          "taxable": true
+        },
+        {
+          "sku": "V16-05",
+          "description": "Anode rod",
+          "unit_price_cents": 3800,
+          "taxable": true
+        }
+      ],
+      "bank": {
+        "bank_name": "Saltmarsh Harbor Bank (invented)",
+        "account_name": "Saltmarsh Water Heater Wholesale",
+        "routing": "SYN-RT-1037",
+        "account": "SYN-AC-041931"
+      }
+    },
+    {
+      "id": "V05",
+      "name": "Old Quarry Tool & Equipment Repair",
+      "aliases": [
+        "Old Quarry Tool and Equipment Repair",
+        "OLD QUARRY TOOL & EQUIP REPAIR",
+        "Old Quarry Tool Repair"
+      ],
+      "category": "REPAIRS",
+      "terms_days": 14,
+      "address": {
+        "street": "55 Anvil Street",
+        "city": "Old Quarry",
+        "state": "OR",
+        "zip": "00340"
+      },
+      "phone": "555-0115",
+      "email": "office@oldquarrytool.example.com",
+      "invoice_prefix": "OQ-",
+      "invoice_start": 3041,
+      "items": [
+        {
+          "sku": "V05-01",
+          "description": "Bench labor, hour",
+          "unit_price_cents": 7200,
+          "taxable": false
+        },
+        {
+          "sku": "V05-02",
+          "description": "Drain machine cable, 50 ft",
+          "unit_price_cents": 18900,
+          "taxable": true
+        },
+        {
+          "sku": "V05-03",
+          "description": "Pipe wrench rebuild kit",
+          "unit_price_cents": 1425,
+          "taxable": true
+        },
+        {
+          "sku": "V05-04",
+          "description": "Pickup and return",
+          "unit_price_cents": 3500,
+          "taxable": false
+        }
+      ],
+      "bank": {
+        "bank_name": "Old Quarry Savings (invented)",
+        "account_name": "Old Quarry Tool & Equipment Repair",
+        "routing": "SYN-RT-1074",
+        "account": "SYN-AC-043862"
+      }
+    },
+    {
+      "id": "V12",
+      "name": "Sunbeam Print & Sign",
+      "aliases": [
+        "Sunbeam Print and Sign",
+        "SUNBEAM PRINT & SIGN",
+        "Sunbeam Printing"
+      ],
+      "category": "MARKETING",
+      "terms_days": 14,
+      "address": {
+        "street": "61 Dawn Avenue",
+        "city": "Wren Common",
+        "state": "OR",
+        "zip": "00189"
+      },
+      "phone": "555-0122",
+      "email": "orders@sunbeamprint.example.com",
+      "invoice_prefix": "SPS-",
+      "invoice_start": 9015,
+      "items": [
+        {
+          "sku": "V12-01",
+          "description": "Door hangers, per 100",
+          "unit_price_cents": 1400,
+          "taxable": true
+        },
+        {
+          "sku": "V12-02",
+          "description": "Van lettering, per side",
+          "unit_price_cents": 16200,
+          "taxable": true
+        },
+        {
+          "sku": "V12-03",
+          "description": "Yard signs",
+          "unit_price_cents": 950,
+          "taxable": true
+        },
+        {
+          "sku": "V12-04",
+          "description": "Design proof",
+          "unit_price_cents": 2500,
+          "taxable": false
+        }
+      ],
+      "bank": {
+        "bank_name": "Wren Common Trust (invented)",
+        "account_name": "Sunbeam Print & Sign",
+        "routing": "SYN-RT-1111",
+        "account": "SYN-AC-045793"
+      }
+    },
+    {
+      "id": "V02",
+      "name": "Brightwash Uniform Service",
+      "aliases": [
+        "Brightwash Uniforms",
+        "BRIGHTWASH UNIFORM SVC",
+        "Bright Wash Uniform Service"
+      ],
+      "category": "CLEANING",
+      "terms_days": 15,
+      "address": {
+        "street": "92 Cedar Court",
+        "city": "Tamarind Park",
+        "state": "OR",
+        "zip": "00188"
+      },
+      "phone": "555-0112",
+      "email": "accounts@brightwash.example.com",
+      "invoice_prefix": "BW",
+      "invoice_start": 7300,
+      "items": [
+        {
+          "sku": "V02-01",
+          "description": "Uniform rental, weekly, per set",
+          "unit_price_cents": 625,
+          "taxable": false
+        },
+        {
+          "sku": "V02-02",
+          "description": "Shop towel service, weekly",
+          "unit_price_cents": 2200,
+          "taxable": false
+        },
+        {
+          "sku": "V02-03",
+          "description": "Floor mat rental",
+          "unit_price_cents": 375,
+          "taxable": false
+        },
+        {
+          "sku": "V02-04",
+          "description": "Pickup and delivery",
+          "unit_price_cents": 1800,
+          "taxable": false
+        }
+      ],
+      "bank": {
+        "bank_name": "Tamarind Park Bank (invented)",
+        "account_name": "Brightwash Uniform Service",
+        "routing": "SYN-RT-1148",
+        "account": "SYN-AC-047724"
+      }
+    },
+    {
+      "id": "V11",
+      "name": "Marlow Auto Care",
+      "aliases": [
+        "Marlow Auto Care LLC",
+        "MARLOW AUTO CARE",
+        "Marlow Autocare"
+      ],
+      "category": "VEHICLE",
+      "terms_days": 15,
+      "address": {
+        "street": "230 Marlow Falls Road",
+        "city": "Millrace",
+        "state": "OR",
+        "zip": "00390"
+      },
+      "phone": "555-0121",
+      "email": "service@marlowauto.example.com",
+      "invoice_prefix": "RO-",
+      "invoice_start": 40120,
+      "items": [
+        {
+          "sku": "V11-01",
+          "description": "Oil and filter service, van",
+          "unit_price_cents": 8995,
+          "taxable": true
+        },
+        {
+          "sku": "V11-02",
+          "description": "Tire rotation",
+          "unit_price_cents": 2500,
+          "taxable": false
+        },
+        {
+          "sku": "V11-03",
+          "description": "Brake pads, front set",
+          "unit_price_cents": 14200,
+          "taxable": true
+        },
+        {
+          "sku": "V11-04",
+          "description": "Labor, hour",
+          "unit_price_cents": 9800,
+          "taxable": false
+        }
+      ],
+      "bank": {
+        "bank_name": "Millrace Community Bank (invented)",
+        "account_name": "Marlow Auto Care",
+        "routing": "SYN-RT-1185",
+        "account": "SYN-AC-049655"
+      }
+    },
+    {
+      "id": "V07",
+      "name": "Wrenwork Dispatch Software",
+      "aliases": [
+        "Wrenwork Dispatch",
+        "WRENWORK DISPATCH SOFTWARE",
+        "Wren Work Dispatch"
+      ],
+      "category": "SOFTWARE",
+      "terms_days": 7,
+      "address": {
+        "street": "2 Signal Park",
+        "city": "Wren Common",
+        "state": "OR",
+        "zip": "00143"
+      },
+      "phone": "555-0117",
+      "email": "billing@wrenwork.example.com",
+      "invoice_prefix": "WD-",
+      "invoice_start": 610400,
+      "items": [
+        {
+          "sku": "V07-01",
+          "description": "Dispatch platform, monthly",
+          "unit_price_cents": 7900,
+          "taxable": false
+        },
+        {
+          "sku": "V07-02",
+          "description": "Additional technician seats",
+          "unit_price_cents": 900,
+          "taxable": false
+        },
+        {
+          "sku": "V07-03",
+          "description": "SMS arrival reminders, per 100",
+          "unit_price_cents": 650,
+          "taxable": false
+        }
+      ],
+      "bank": {
+        "bank_name": "Signal Park Bank (invented)",
+        "account_name": "Wrenwork Dispatch Software",
+        "routing": "SYN-RT-1222",
+        "account": "SYN-AC-051586"
+      }
+    },
+    {
+      "id": "V09",
+      "name": "Ledgerwell Bookkeeping",
+      "aliases": [
+        "Ledgerwell Bookkeeping Services",
+        "LEDGERWELL BOOKKEEPING",
+        "Ledger Well Bookkeeping"
+      ],
+      "category": "PROFESSIONAL",
+      "terms_days": 15,
+      "address": {
+        "street": "12 Quill Street, Floor 2",
+        "city": "Alderbrook Heights",
+        "state": "OR",
+        "zip": "00255"
+      },
+      "phone": "555-0119",
+      "email": "hello@ledgerwell.example.com",
+      "invoice_prefix": "LW",
+      "invoice_start": 2610,
+      "items": [
+        {
+          "sku": "V09-01",
+          "description": "Monthly bookkeeping",
+          "unit_price_cents": 35000,
+          "taxable": false
+        },
+        {
+          "sku": "V09-02",
+          "description": "Payroll processing, per run",
+          "unit_price_cents": 4500,
+          "taxable": false
+        },
+        {
+          "sku": "V09-03",
+          "description": "Advisory time, hour",
+          "unit_price_cents": 9500,
+          "taxable": false
+        }
+      ],
+      "bank": {
+        "bank_name": "Quill Street Credit Union (invented)",
+        "account_name": "Ledgerwell Bookkeeping",
+        "routing": "SYN-RT-1259",
+        "account": "SYN-AC-053517"
+      }
+    },
+    {
+      "id": "V17",
+      "name": "Copperline Fixture Outlet",
+      "aliases": [
+        "Copperline Fixtures",
+        "COPPERLINE FIXTURE OUTLET"
+      ],
+      "category": "SUPPLIES",
+      "terms_days": 30,
+      "address": {
+        "street": "18 Spigot Row",
+        "city": "Millrace",
+        "state": "OR",
+        "zip": "00215"
+      },
+      "phone": "555-0127",
+      "email": "ar@copperline.example.com",
+      "invoice_prefix": "CFO-",
+      "invoice_start": 1200,
+      "items": [
+        {
+          "sku": "V17-01",
+          "description": "Kitchen faucet, single handle",
+          "unit_price_cents": 8900,
+          "taxable": true
+        },
+        {
+          "sku": "V17-02",
+          "description": "Toilet fill valve",
+          "unit_price_cents": 1175,
+          "taxable": true
+        },
+        {
+          "sku": "V17-03",
+          "description": "Shower cartridge, standard",
+          "unit_price_cents": 2430,
+          "taxable": true
+        },
+        {
+          "sku": "V17-04",
+          "description": "Braided supply line, 20 in.",
+          "unit_price_cents": 710,
+          "taxable": true
+        }
+      ],
+      "bank": {
+        "bank_name": "Copperline Savings (invented)",
+        "account_name": "Copperline Fixture Outlet",
+        "routing": "SYN-RT-1296",
+        "account": "SYN-AC-055448"
+      }
+    },
+    {
+      "id": "V18",
+      "name": "Fernbank Safety Gear",
+      "aliases": [
+        "Fernbank Safety",
+        "FERNBANK SAFETY GEAR LLC"
+      ],
+      "category": "SUPPLIES",
+      "terms_days": 20,
+      "address": {
+        "street": "9 Glove Street",
+        "city": "Tamarind Park",
+        "state": "OR",
+        "zip": "00190"
+      },
+      "phone": "555-0128",
+      "email": "billing@fernbanksafety.example.com",
+      "invoice_prefix": "FSG",
+      "invoice_start": 560,
+      "items": [
+        {
+          "sku": "V18-01",
+          "description": "Nitrile gloves, box of 100",
+          "unit_price_cents": 1390,
+          "taxable": true
+        },
+        {
+          "sku": "V18-02",
+          "description": "Safety glasses, clear",
+          "unit_price_cents": 460,
+          "taxable": true
+        },
+        {
+          "sku": "V18-03",
+          "description": "Knee pads, pair",
+          "unit_price_cents": 2100,
+          "taxable": true
+        },
+        {
+          "sku": "V18-04",
+          "description": "Respirator mask, N95, box of 10",
+          "unit_price_cents": 1780,
+          "taxable": true
+        }
+      ],
+      "bank": {
+        "bank_name": "Fernbank Federal (invented)",
+        "account_name": "Fernbank Safety Gear",
+        "routing": "SYN-RT-1333",
+        "account": "SYN-AC-057379"
+      }
+    }
+  ],
+  "unknown_vendors": [
+    {
+      "id": "X01",
+      "name": "Dunmore Pipe & Drain Depot",
+      "aliases": [
+        "Dunmore Pipe and Drain Depot",
+        "DUNMORE PIPE & DRAIN"
+      ],
+      "category": "SUPPLIES",
+      "terms_days": 30,
+      "address": {
+        "street": "17 Flats Road",
+        "city": "Dunmore Flats",
+        "state": "OR",
+        "zip": "00421"
+      },
+      "phone": "555-0151",
+      "email": "orders@dunmorepipe.example.com",
+      "invoice_prefix": "DPD-",
+      "invoice_start": 4400,
+      "items": [
+        {
+          "sku": "X01-01",
+          "description": "Drain snake, 25 ft",
+          "unit_price_cents": 4600,
+          "taxable": true
+        },
+        {
+          "sku": "X01-02",
+          "description": "P-trap, 1-1/2 in.",
+          "unit_price_cents": 690,
+          "taxable": true
+        },
+        {
+          "sku": "X01-03",
+          "description": "Pipe cleaner, 1 qt",
+          "unit_price_cents": 1240,
+          "taxable": true
+        }
+      ]
+    },
+    {
+      "id": "X02",
+      "name": "Harborlight Signs",
+      "aliases": [
+        "Harborlight Sign Co.",
+        "HARBORLIGHT SIGNS"
+      ],
+      "category": "MARKETING",
+      "terms_days": 14,
+      "address": {
+        "street": "3 Pier Street",
+        "city": "Saltmarsh",
+        "state": "OR",
+        "zip": "00414"
+      },
+      "phone": "555-0152",
+      "email": "studio@harborlightsigns.example.com",
+      "invoice_prefix": "HS",
+      "invoice_start": 310,
+      "items": [
+        {
+          "sku": "X02-01",
+          "description": "Truck magnet sign, pair",
+          "unit_price_cents": 8400,
+          "taxable": true
+        },
+        {
+          "sku": "X02-02",
+          "description": "Vinyl banner, 2x8 ft",
+          "unit_price_cents": 5800,
+          "taxable": true
+        },
+        {
+          "sku": "X02-03",
+          "description": "Design time, hour",
+          "unit_price_cents": 6000,
+          "taxable": false
+        }
+      ]
+    },
+    {
+      "id": "X09",
+      "name": "Northgate Valve Traders",
+      "aliases": [
+        "Northgate Valves"
+      ],
+      "category": "SUPPLIES",
+      "terms_days": 30,
+      "address": {
+        "street": "77 Gatehouse Road",
+        "city": "Northgate",
+        "state": "OR",
+        "zip": "00430"
+      },
+      "phone": "555-0159",
+      "email": "invoices@northgatevalve.example.com",
+      "invoice_prefix": "NVT-",
+      "invoice_start": 9100,
+      "items": [
+        {
+          "sku": "X09-01",
+          "description": "Gate valve, 1 in.",
+          "unit_price_cents": 3250,
+          "taxable": true
+        },
+        {
+          "sku": "X09-02",
+          "description": "Check valve, 3/4 in.",
+          "unit_price_cents": 1920,
+          "taxable": true
+        }
+      ]
+    }
+  ]
+}
