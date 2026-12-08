@@ -12,6 +12,58 @@ CiteFlow is an accounts-payable agent for a small business. A supplier invoice a
 
 Phase 0 (repository and tooling) is in progress. There is no agent, tool server or data yet. See `docs/IMPLEMENTATION_PLAN.md`.
 
+## Run it (Windows, PowerShell)
+
+Needs Python 3.13 and Node.js 20.19 or newer. Ollama with `qwen3:8b` is needed from Phase 5.
+
+Set up once, from the repository root:
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+npm --prefix web ci
+Copy-Item .env.example .env
+git config core.hooksPath .githooks
+.venv\Scripts\python.exe tools\secret_scan.py --fetch
+```
+
+Start the API (http://127.0.0.1:8400/api/status):
+
+```powershell
+.venv\Scripts\python.exe -m citeflow
+```
+
+Start the web app in a second terminal (http://127.0.0.1:5177):
+
+```powershell
+npm --prefix web run dev
+```
+
+Check the machine:
+
+```powershell
+.venv\Scripts\python.exe tools\check_env.py
+```
+
+Run the checks:
+
+```powershell
+.venv\Scripts\pytest
+.venv\Scripts\ruff check .
+.venv\Scripts\ruff format --check .
+.venv\Scripts\mypy
+npm --prefix web run lint
+npm --prefix web run typecheck
+npm --prefix web test
+```
+
+After an API change, regenerate the web types:
+
+```powershell
+.venv\Scripts\python.exe -m tools.export_openapi
+npm --prefix web run gen:api
+```
+
 ## Documentation
 
 Planning documents are in `docs/`. Start with `docs/PRD.md`, then `docs/TRD.md`. Decisions the plans do not cover are in `docs/DECISIONS.md`.
