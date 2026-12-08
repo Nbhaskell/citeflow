@@ -33,3 +33,6 @@ The Vite project is written by hand (no `npm create`). Versions are pinned exact
 
 ### D-010. License check of the npm packages
 238 npm packages checked on 2026-12-08: all permissive, except `lightningcss` (MPL-2.0, through Vite) and `caniuse-lite` (CC-BY-4.0 data). Both are build-time only, unmodified and not shipped as source. `citetally` (D-011) accepted the same packages on the same grounds. **Pending confirmation** for this repository, together with `pathspec` in D-005.
+
+### D-011. Environment check reports Python, Node and Ollama
+`tools/check_env.py` uses only the standard library, so it runs before the virtual environment exists. It reports Python 3.13, Node.js, whether Ollama answers at `CITEFLOW_OLLAMA_URL`, and whether `CITEFLOW_OLLAMA_MODEL` is pulled, with Windows install hints. It never installs anything and exits 0 unless `--strict` is given. All machine access goes through an injected `Probes` object, so its tests need no network or binaries. The hosted model needs no local tool; its key is checked when the hosted provider is built in Phase 5.
