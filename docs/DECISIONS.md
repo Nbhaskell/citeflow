@@ -27,3 +27,9 @@ There is no login until Phase 6, so the bind address is a constant, not a settin
 
 ### D-008. Status reports only what exists
 `/api/status` returns the service, version, provider, model, the hosted switch and the synthetic-data flag. `model_reachable`, `database`, `mcp_server` and `spend_usd_today` are `null` ("not reported yet") until the phase that builds each part, so the status never shows a green value for something unchecked. The app is built by `create_app(settings)`, so tests never read a local `.env`.
+
+### D-009. Web skeleton with the same pinned versions as `citebook`
+The Vite project is written by hand (no `npm create`). Versions are pinned exactly and copied from `citebook`, which was tested a few weeks earlier: React 19.3.1, Vite 8.3.7, Vitest 5.1.0, TypeScript 5.9.3 (inside the peer ranges of `typescript-eslint` and `openapi-typescript`). The dev server proxies `/api` to the API, so there is no CORS setup. API types are generated from `web/openapi.json` (`python -m tools.export_openapi`, then `npm run gen:api`); a pytest test fails when the committed schema is stale. The page shows the status, a loading state, an error state, the demo-data label, and a hosted-model label when hosted models are allowed. Checked in a browser on 2026-12-08 through the dev proxy.
+
+### D-010. License check of the npm packages
+238 npm packages checked on 2026-12-08: all permissive, except `lightningcss` (MPL-2.0, through Vite) and `caniuse-lite` (CC-BY-4.0 data). Both are build-time only, unmodified and not shipped as source. `citetally` (D-011) accepted the same packages on the same grounds. **Pending confirmation** for this repository, together with `pathspec` in D-005.
