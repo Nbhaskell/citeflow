@@ -41,7 +41,7 @@ Something that is a problem now.
 |---|---|---|---|---|
 | I-01 | The development-only MPL-2.0 and CC-BY-4.0 packages (`pathspec`, `lightningcss`, `caniuse-lite`) need a recorded acceptance | 2026-12-08 | Accepted; recorded in `DECISIONS.md` D-005 and D-010 | Closed 2026-12-08 |
 | I-02 | The repository is not on GitHub yet, so CI has not run | 2026-12-08 | Private repository created; first CI run passed (DECISIONS D-015) | Closed 2026-12-08 |
-| I-03 | No Jira project exists for CiteFlow; the Jira connector cannot create projects or boards | 2026-12-08 | Create the project in Jira, then add the phase epics and the Phase 1 tasks | Open |
+| I-03 | No Jira project exists for CiteFlow; the Jira connector cannot create projects or boards | 2026-12-08 | Jira space FLOW created; epics FLOW-1 to FLOW-12 (one per phase) and Phase 1 stories FLOW-13 to FLOW-18 added | Closed 2026-12-08 |
 
 ## Dependencies
 
