@@ -1,0 +1,25 @@
+[project]
+name = "citeflow"
+version = "0.1.0"
+description = "Accounts-payable agent with MCP tools, approvals and trajectory evaluation (synthetic data)"
+requires-python = ">=3.13"
+license = "MIT"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["web", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["citeflow", "tests"]
+plugins = ["pydantic.mypy"]
+explicit_package_bases = true
