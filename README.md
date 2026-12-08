@@ -10,7 +10,7 @@ CiteFlow is an accounts-payable agent for a small business. A supplier invoice a
 
 ## Status
 
-Phase 0 (repository and tooling) is in progress. There is no agent, tool server or data yet. See `docs/IMPLEMENTATION_PLAN.md`.
+Phase 0 (repository and tooling) is done. Phase 1 (synthetic business and golden scenarios) is under review. There is no agent or tool server yet. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
@@ -63,6 +63,24 @@ After an API change, regenerate the web types:
 .venv\Scripts\python.exe -m tools.export_openapi
 npm --prefix web run gen:api
 ```
+
+## Synthetic data and golden scenarios
+
+The invented business is in `universe/facts.json`. The golden scenarios for evaluation are in `eval/golden/` (`dev.json`, and `heldout.json`, which stays unread until the final evaluation); a small demo set is in `universe/demo.json`. All of it is rebuilt from one seed:
+
+```powershell
+.venv\Scripts\python.exe -m universe generate
+.venv\Scripts\python.exe -m universe counts
+```
+
+Write the invoice PDFs and `.eml` files to the git-ignored `data\universe\` folder, and print one scenario as text:
+
+```powershell
+.venv\Scripts\python.exe -m universe render dev
+.venv\Scripts\python.exe -m universe show dev-clean_match-01
+```
+
+Results on this data show that the pipeline works on invented, fairly clean documents. They do not show how it behaves on a real business's messy email.
 
 ## Documentation
 
