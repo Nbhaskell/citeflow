@@ -18,3 +18,12 @@ Python 3.13 in `.venv`. Runtime packages are pinned from `pip freeze` in `requir
 
 ### D-005. License check of the Python environment
 Every installed package was checked with a metadata-reading script on 2026-12-08: 32 packages, all MIT, BSD, Apache-2.0 or PSF, with one exception: `pathspec` 1.1.1 (MPL-2.0, weak file-level copyleft), pulled in by `mypy`. It is development-only, unmodified and not redistributed, so it does not affect the MIT license of this repository. `citetally` (D-011) and `citebook` accepted the same package on the same grounds. **Pending confirmation** for this repository. No AGPL or GPL.
+
+### D-006. Settings use the names in TRD section 9, in one class, with `.env` optional
+`citeflow/config.py` has one `Settings` class (pydantic-settings). Each field is bound to its documented `CITEFLOW_*` name, empty values fall back to defaults so `.env.example` can ship blank entries, and unknown variables are ignored. Phase 0 has only the provider, model and database settings; the limits, spending caps and session settings arrive in the phases that use them. `CITEFLOW_PROVIDER=anthropic` is refused at startup unless `CITEFLOW_ALLOW_HOSTED=true` and `CITEFLOW_ANTHROPIC_MODEL` is set. `CITEFLOW_OLLAMA_URL` must be `http://` or `https://`. `TRD.md` section 9 names `ANTHROPIC_API_KEY`; it is added with the hosted provider in Phase 5.
+
+### D-007. API bound to 127.0.0.1:8400 as constants
+There is no login until Phase 6, so the bind address is a constant, not a setting. The port is the fixed port from `TRD.md` section 9. The deployed container (Phase 9) needs a different bind address; that change comes with the login and the `CITEFLOW_DEPLOYED` switch.
+
+### D-008. Status reports only what exists
+`/api/status` returns the service, version, provider, model, the hosted switch and the synthetic-data flag. `model_reachable`, `database`, `mcp_server` and `spend_usd_today` are `null` ("not reported yet") until the phase that builds each part, so the status never shows a green value for something unchecked. The app is built by `create_app(settings)`, so tests never read a local `.env`.
