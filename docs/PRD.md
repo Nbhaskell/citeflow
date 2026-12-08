@@ -78,7 +78,7 @@ Targets are starting hypotheses. Replace them with the measured baseline after t
 1. As a bookkeeper, I see a queue of invoices the agent has worked on, each with its proposed actions.
 2. As a bookkeeper, I open a proposal and see the email, the invoice, the purchase order, the comparison result and the agent's steps with reasons.
 3. As a bookkeeper, I approve, edit or reject a proposed reply or payment entry, and I give a reason when I reject.
-4. As a bookkeeper, when the agent stops, I see why in plain words, such as "No purchase order matches PO-1042", and I can resolve it or close the task.
+4. As a bookkeeper, I see why the agent stopped, in plain words, such as "No purchase order matches PO-1042", and I can resolve it or close the task.
 5. As an owner, I am warned when an invoice repeats, a price is higher than the purchase order, or a vendor's bank details changed.
 6. As an owner, I export approved payment entries to CSV and can see what was exported and when.
 7. As a maintainer, I see each run's trace, its token use, cost and time.
