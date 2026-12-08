@@ -39,7 +39,7 @@ Something that is a problem now.
 
 | Id | Issue | Raised | Action | Status |
 |---|---|---|---|---|
-| I-01 | The development-only MPL-2.0 and CC-BY-4.0 packages (`pathspec`, `lightningcss`, `caniuse-lite`) need a recorded acceptance | 2026-12-08 | Confirm or reject; update `DECISIONS.md` D-005 and D-010 | Open |
+| I-01 | The development-only MPL-2.0 and CC-BY-4.0 packages (`pathspec`, `lightningcss`, `caniuse-lite`) need a recorded acceptance | 2026-12-08 | Accepted; recorded in `DECISIONS.md` D-005 and D-010 | Closed 2026-12-08 |
 | I-02 | The repository is not on GitHub yet, so CI has not run | 2026-12-08 | Private repository created; first CI run passed (DECISIONS D-015) | Closed 2026-12-08 |
 | I-03 | No Jira project exists for CiteFlow; the Jira connector cannot create projects or boards | 2026-12-08 | Create the project in Jira, then add the phase epics and the Phase 1 tasks | Open |
 
