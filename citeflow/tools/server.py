@@ -128,6 +128,92 @@ def _findings(findings: list[Finding]) -> dict[str, Any]:
     }
 
 
+def invoice_fields(inv: ParsedInvoice) -> dict[str, Any]:
+    """The fields parsed from an invoice in code, as the tools and the API return them."""
+    return {
+        "number": inv.number,
+        "date": inv.date,
+        "due_date": inv.due_date,
+        "po_number": inv.po_number,
+        "vendor_name": inv.vendor_name,
+        "vendor_email": inv.vendor_email,
+        "vendor_phone": inv.vendor_phone,
+        "lines": [
+            {
+                "description": x.description,
+                "qty": x.qty,
+                "unit_price_cents": x.unit_price_cents,
+                "amount_cents": x.amount_cents,
+            }
+            for x in inv.lines
+        ],
+        "subtotal_cents": inv.subtotal_cents,
+        "tax_cents": inv.tax_cents,
+        "total_cents": inv.total_cents,
+        "bank": {
+            "bank_name": inv.bank.bank_name,
+            "account_name": inv.bank.account_name,
+            "routing": inv.bank.routing,
+            "account": inv.bank.account,
+        },
+        "notes": inv.notes,
+    }
+
+
+def compare_with_po(conn: sqlite3.Connection, inv: ParsedInvoice, po_number: str) -> list[Finding]:
+    """Compare the invoice with a purchase order on file. Raises NotFound for an unknown PO and
+    ToolError when the invoice names another PO."""
+    po = _row(conn, "SELECT * FROM purchase_orders WHERE number = ?", po_number, "PO")
+    if inv.po_number is not None and inv.po_number != po["number"]:
+        raise ToolError("The invoice names another purchase order.")
+    lines = conn.execute(
+        "SELECT description, qty, unit_price_cents FROM po_lines WHERE po_number = ?"
+        " ORDER BY line_no",
+        (po_number,),
+    ).fetchall()
+    order = PurchaseOrder(
+        po["number"],
+        PoStatus(po["status"]),
+        tuple(PoLine(x["description"], x["qty"], x["unit_price_cents"]) for x in lines),
+    )
+    return compare_invoice_to_po(inv, order)
+
+
+def check_for_vendor(
+    conn: sqlite3.Connection, inv: ParsedInvoice, received_at: str, vendor_id: str, task_id: int
+) -> list[Finding]:
+    """Bank details, duplicates, totals and the due date of the invoice for a vendor on file.
+    Raises NotFound for an unknown vendor and ToolError when the email domains differ."""
+    v = _row(conn, "SELECT * FROM vendors WHERE id = ?", vendor_id, "vendor")
+    if _domain(inv.vendor_email) != _domain(v["email"]):
+        raise ToolError("The invoice is not from this vendor: the email domains differ.")
+    earlier = [
+        EarlierInvoice(r["invoice_number"], date.fromisoformat(r["invoice_date"]), r["total_cents"])
+        for r in conn.execute(
+            "SELECT invoice_number, invoice_date, total_cents FROM past_invoices"
+            " WHERE vendor_id = ?",
+            (vendor_id,),
+        )
+    ]
+    for r in conn.execute(
+        "SELECT invoice_number, amount_cents, status, created_at FROM payment_entries"
+        " WHERE vendor_id = ? AND task_id <> ?",
+        (vendor_id, task_id),
+    ):
+        # A queued entry is not paid yet: no date, so the same total matches on any day.
+        # An exported entry counts from the day it was queued. Entries of this task are
+        # left out, so a retried run does not find its own payment (D-034).
+        on = (
+            None
+            if r["status"] == PaymentStatus.QUEUED
+            else date.fromisoformat(r["created_at"][:10])
+        )
+        earlier.append(EarlierInvoice(r["invoice_number"], on, r["amount_cents"]))
+    bank = BankDetails(v["bank_name"], v["bank_account_name"], v["bank_routing"], v["bank_account"])
+    received_on = date.fromisoformat(received_at[:10])
+    return check_invoice(inv, bank_on_file=bank, earlier=earlier, received_on=received_on)
+
+
 def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
     """The tool server for one run. The run must exist."""
     task_id: int = get_run(conn, run_id)["task_id"]
@@ -269,34 +355,7 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
             return {
                 "attachment_id": attachment_id,
                 "text": inv.text,
-                "fields": {
-                    "number": inv.number,
-                    "date": inv.date,
-                    "due_date": inv.due_date,
-                    "po_number": inv.po_number,
-                    "vendor_name": inv.vendor_name,
-                    "vendor_email": inv.vendor_email,
-                    "vendor_phone": inv.vendor_phone,
-                    "lines": [
-                        {
-                            "description": x.description,
-                            "qty": x.qty,
-                            "unit_price_cents": x.unit_price_cents,
-                            "amount_cents": x.amount_cents,
-                        }
-                        for x in inv.lines
-                    ],
-                    "subtotal_cents": inv.subtotal_cents,
-                    "tax_cents": inv.tax_cents,
-                    "total_cents": inv.total_cents,
-                    "bank": {
-                        "bank_name": inv.bank.bank_name,
-                        "account_name": inv.bank.account_name,
-                        "routing": inv.bank.routing,
-                        "account": inv.bank.account,
-                    },
-                    "notes": inv.notes,
-                },
+                "fields": invoice_fields(inv),
             }
 
         return call(ToolName.READ_INVOICE, {"attachment_id": attachment_id}, run)
@@ -383,20 +442,7 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
     async def compare_invoice_to_po_tool(attachment_id: Text, po_number: Text) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             inv, _ = _invoice(conn, attachment_id)
-            po = _row(conn, "SELECT * FROM purchase_orders WHERE number = ?", po_number, "PO")
-            if inv.po_number is not None and inv.po_number != po["number"]:
-                raise ToolError("The invoice names another purchase order.")
-            lines = conn.execute(
-                "SELECT description, qty, unit_price_cents FROM po_lines WHERE po_number = ?"
-                " ORDER BY line_no",
-                (po_number,),
-            ).fetchall()
-            order = PurchaseOrder(
-                po["number"],
-                PoStatus(po["status"]),
-                tuple(PoLine(x["description"], x["qty"], x["unit_price_cents"]) for x in lines),
-            )
-            return _findings(compare_invoice_to_po(inv, order))
+            return _findings(compare_with_po(conn, inv, po_number))
 
         return call(
             ToolName.COMPARE_INVOICE_TO_PO,
@@ -414,40 +460,7 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
     async def check_invoice_tool(attachment_id: Text, vendor_id: Text) -> dict[str, Any]:
         def run() -> dict[str, Any]:
             inv, row = _invoice(conn, attachment_id)
-            v = _row(conn, "SELECT * FROM vendors WHERE id = ?", vendor_id, "vendor")
-            if _domain(inv.vendor_email) != _domain(v["email"]):
-                raise ToolError("The invoice is not from this vendor: the email domains differ.")
-            earlier = [
-                EarlierInvoice(
-                    r["invoice_number"], date.fromisoformat(r["invoice_date"]), r["total_cents"]
-                )
-                for r in conn.execute(
-                    "SELECT invoice_number, invoice_date, total_cents FROM past_invoices"
-                    " WHERE vendor_id = ?",
-                    (vendor_id,),
-                )
-            ]
-            for r in conn.execute(
-                "SELECT invoice_number, amount_cents, status, created_at FROM payment_entries"
-                " WHERE vendor_id = ? AND task_id <> ?",
-                (vendor_id, task_id),
-            ):
-                # A queued entry is not paid yet: no date, so the same total matches on any day.
-                # An exported entry counts from the day it was queued. Entries of this task are
-                # left out, so a retried run does not find its own payment (D-034).
-                on = (
-                    None
-                    if r["status"] == PaymentStatus.QUEUED
-                    else date.fromisoformat(r["created_at"][:10])
-                )
-                earlier.append(EarlierInvoice(r["invoice_number"], on, r["amount_cents"]))
-            bank = BankDetails(
-                v["bank_name"], v["bank_account_name"], v["bank_routing"], v["bank_account"]
-            )
-            received_on = date.fromisoformat(row["received_at"][:10])
-            return _findings(
-                check_invoice(inv, bank_on_file=bank, earlier=earlier, received_on=received_on)
-            )
+            return _findings(check_for_vendor(conn, inv, row["received_at"], vendor_id, task_id))
 
         return call(
             ToolName.CHECK_INVOICE, {"attachment_id": attachment_id, "vendor_id": vendor_id}, run
