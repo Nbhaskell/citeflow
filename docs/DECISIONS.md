@@ -133,3 +133,19 @@ Text injected into a line description now gives `ITEM_NOT_ON_PO` for that line (
 
 ### D-032. Phase 3 acceptance
 Phase 3 was accepted on 2026-12-09. Every golden dev invoice (42) and every demo invoice (6) parses to its scenario values in all three layouts, and every check code has pass, fail and edge-case tests with money in integer cents. All 423 tests pass. A code review of the phase found 7 issues, all fixed before acceptance (D-031). Known limits are accepted: only the three generated layouts parse, and a description word too long for its column fails to parse (D-030).
+
+## Phase 4
+
+### D-033. MCP SDK and its license check
+The tool server uses the MCP Python SDK `mcp` 2.3.0 (MIT). Version 2 renamed `FastMCP` to `MCPServer` (`mcp.server.mcpserver`); its in-memory and stdio clients are `mcp.Client`. License check on 2026-12-09 of the packages it added: `mcp` and `mcp-types` (MIT), `attrs`, `jsonschema`, `jsonschema-specifications`, `referencing`, `rpds-py` and `PyJWT` (MIT), `python-multipart` (Apache-2.0), `sse-starlette` (BSD-3-Clause), `pywin32` (PSF, Windows only). No copyleft. `httpx2`, `httpcore2` and `truststore` moved from the development to the runtime requirements, because `mcp` needs them. `pywin32` is pinned with a `sys_platform == "win32"` marker, so the Linux CI and container installs skip it. `pip check` is clean.
+
+### D-034. Tool server design
+- **One server per run.** `citeflow.tools.server.create_server(conn, run_id)` serves the tools of one run, and every call is recorded as a `tool_call` step of that run. The run is never a tool argument, so the model cannot act on another run. `python -m citeflow.tools --run-id N` serves the same tools over stdio.
+- **Errors are tool results.** A wrong argument, an unknown id, an unreadable invoice or a refused proposal returns an error result (`isError`) to the model and is stored on the step. Messages are written by CiteFlow and quote no email or invoice text; argument errors are logged by the SDK with field names only.
+- **Money is a strict integer.** `amount_cents` is declared `integer` with `exclusiveMinimum: 0`, and the SDK refuses `12.5` and `"1250"` instead of converting them.
+- **Write tools.** The step and the pending approval are one transaction; if the proposal is refused, only a step with the error is kept and the run goes on. A paused or ended run takes no further tool call. `steps.result_json` of a write or end tool is set in the same transaction (`repository.set_step_result`), because its step must exist before the approval that names it.
+- **End tools.** `flag_for_person` ends the run as `stopped` with its reason code; `finish_task` ends it as `done`. The note and the summary are kept in the step's arguments.
+- **Read scope.** Read tools can read any email, invoice, vendor and purchase order by id; they change nothing. Untrusted text is matched in Python or passed as an SQL parameter, never built into a query.
+- **Matching.** `find_vendor` matches a name or alias, or an email domain, with case and outer spaces ignored. `find_purchase_order` takes a PO number, or a vendor id for its open POs.
+- **Duplicates.** `check_invoice` compares with the vendor's past invoices and payment entries (`BACKEND_SCHEMA.md` section 5). A queued entry has no date (D-029). An exported entry counts from the day it was queued, so a monthly repeat order is not flagged once the earlier one has left as a CSV.
+- **No sending.** `tests/test_no_send.py` checks that the package imports no mail-sending or payment library and that none is a dependency (TRD section 10).
