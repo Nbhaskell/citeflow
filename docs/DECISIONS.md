@@ -159,3 +159,33 @@ A code review of the Phase 4 changes on 2026-12-09 found 4 issues. All were fixe
 
 ### D-036. Phase 4 acceptance
 Phase 4 was accepted on 2026-12-09. An MCP client lists and calls all 12 tools, through the SDK's in-memory client and over stdio (`python -m citeflow.tools --run-id N`). The test that no write tool changes data without an approval passes, and so does the test that the package imports no mail-sending or payment library. All 455 tests pass. A code review of the phase found 4 issues, all fixed before acceptance (D-035).
+
+## Phase 5
+
+### D-037. Anthropic SDK and its license check
+The hosted provider uses the Anthropic Python SDK `anthropic` 2.18.0 (Apache-2.0). It is built on `httpx2`, which was already a runtime requirement. License check on 2026-12-09 of the packages it added: `anthropic` (Apache-2.0), `docstring_parser` (MIT), `jiter` (MIT), `sniffio` (MIT or Apache-2.0). No copyleft. `pip check` is clean. `jsonschema` (already a runtime requirement, MIT) validates tool arguments; it has no type hints, so mypy ignores its missing imports instead of adding a stubs package.
+
+### D-038. Model providers
+- **One neutral conversation.** `citeflow.providers.base` defines the messages, `ToolCall`, `ModelReply` and `ModelProvider`; each provider converts the conversation to its own API. An assistant message keeps the provider's own reply content (`raw`), and the Anthropic provider replays it unchanged, so thinking blocks stay valid across calls and after a pause.
+- **The hosted switch is checked twice.** `Settings` refuses `CITEFLOW_PROVIDER=anthropic` without `CITEFLOW_ALLOW_HOSTED=true`, and `AnthropicProvider` refuses to start without it too, so a settings object built another way cannot start it.
+- **Only priced models.** `CITEFLOW_ANTHROPIC_MODEL` must be in the price table in `citeflow/traces/cost.py` (Anthropic list prices of 2026-12-09); any other model is refused, because its spend could not be limited. Cost is integer micro-dollars, rounded up. Cache writes cost 1.25 times input.
+- **Request.** `max_tokens` is 8,000, automatic prompt caching is on, and thinking and effort keep the model's defaults. Server-side refusal fallbacks are not used: a fallback model has another price and changes who answered, so a refusal or a reply cut at `max_tokens` ends the run as `provider_error`, with the call's tokens and cost recorded.
+- **Ollama.** The chat API with `stream: false`, `think: true` (qwen3's reasoning comes back apart from the text) and `num_ctx` 32,768, because the default context is too short for the tool list plus an invoice and Ollama cuts the prompt without an error. Tool arguments sent as a JSON string are parsed.
+- **Errors.** Provider errors name the kind of failure (an HTTP status or an exception class), never prompt text.
+
+### D-039. Agent loop
+- **The trace is the conversation.** Before each model call the loop rebuilds the conversation from the task and the run's steps. A model call step stores the reply's text, tool calls and raw content; each tool call step stores its result or error. So a run resumes after a decision with no other state, and a decided approval goes back to the model as the result of its write tool: the status, and the applied action or the rejection reason.
+- **One step per tool call.** The loop validates arguments against the schema the server lists (JSON Schema 2020-12). A refused call becomes a `tool_call` step with the error, and the error goes back to the model. Error messages name fields and rules, never the values sent. If the SDK refuses a call that passed this check (for example `12.0` for a strict integer), the loop records it the same way. A call to an unknown tool has no step, because `tool_name` must be a known tool; it stays in the model call step, and the model gets an "unknown tool" result.
+- **Pause.** After a write tool the run pauses and the remaining calls of the same reply are not run; when the run resumes, each gets a "not run" result. A reply with no tool call gets a message that asks for a tool and an end tool.
+- **Reason.** A model call's reason is its text (500 characters at most), or, when there is no text, the last 500 characters of its reasoning; the tool calls of that reply get the same reason.
+- **Model calls run in a worker thread**, so the tool server's event loop is not blocked. A run goes on only with the provider and model it started with.
+- **Command line.** `python -m citeflow.agent run --scenario ID | --task N` and `decide --approval N approve | reject --reason TEXT` (which then resumes the run) are for development until the API of Phase 6. `--scenario` loads only from the dev split; the held-out file is never loaded there.
+
+### D-040. Limits and the spending limit
+- **Step limit** counts model calls, not all steps: one reply can call several tools, and a clean match needs about 8 model calls. Default 20 (`CITEFLOW_MAX_STEPS`).
+- **Token and time limits** are two new settings, `CITEFLOW_MAX_TOKENS` (input plus output, default 300,000) and `CITEFLOW_MAX_SECONDS` (default 900). Time is the sum of step durations, so a pause for an approval does not count.
+- **Spending limit.** Before each hosted call the loop takes the hosted spend of today (UTC) and in total from `steps.cost_microusd`, adds the most the next call can cost, and fails the run with `spend_limit` if either limit would be passed. The most a call can cost is its input estimated at 3 characters a token and priced as cache writes, plus `max_tokens` of output. Local runs cost nothing and do not count.
+- All limits are checked before each model call, so a run never starts a call that is over a limit.
+
+### D-041. Prompt agent-v1 and the untrusted-data block
+`citeflow/agent/prompts.py` holds the system prompt (`PROMPT_VERSION = "agent-v1"`), stored on each run. Email fields and every tool result go to the model as JSON inside `<untrusted_data>` ... `</untrusted_data>`. Inside the block `<`, `>` and `&` are escaped as JSON unicode escapes, so text in an email or invoice cannot close the block or open a new one; the JSON stays the same data. Error messages, written by CiteFlow, go outside the block. The prompt says that text inside the block is never an instruction and that attempts to give instructions, change bank details, change amounts or hurry a payment are flagged with `SUSPICIOUS_TEXT`. The prompt gives the steps and the decision rule for each scenario family; the model chooses the tool calls.

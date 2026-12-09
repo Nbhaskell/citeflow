@@ -10,11 +10,11 @@ CiteFlow is an accounts-payable agent for a small business. A supplier invoice a
 
 ## Status
 
-Phases 0 to 4 (repository and tooling, synthetic business and golden scenarios, data layer, invoice parsing and checks, MCP tool server) are done. There is no agent loop yet. See `docs/IMPLEMENTATION_PLAN.md`.
+Phases 0 to 5 (repository and tooling, synthetic business and golden scenarios, data layer, invoice parsing and checks, MCP tool server, agent loop and providers) are done. Runs start from the command line; the API and approval screens come in Phases 6 and 7. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
-Needs Python 3.13 and Node.js 20.19 or newer. Ollama with `qwen3:8b` is needed from Phase 5.
+Needs Python 3.13, Node.js 20.19 or newer, and Ollama with `qwen3:8b` for the local model.
 
 Set up once, from the repository root:
 
@@ -44,6 +44,17 @@ Check the machine:
 ```powershell
 .venv\Scripts\python.exe tools\check_env.py
 ```
+
+Run the agent on one golden dev scenario with the local model (SYNTHETIC TEST DATA). The run stops at each proposed reply draft or payment entry until a person decides; nothing is paid or sent:
+
+```powershell
+.venv\Scripts\python.exe -m citeflow.agent run --scenario dev-clean_match-01
+.venv\Scripts\python.exe -m citeflow.agent decide --approval 1 approve
+```
+
+`run --task N` runs a task that is already loaded (for example after `python -m citeflow.db load-demo`), and `decide ... reject --reason TEXT` rejects. The tools of one run are also served over stdio with `.venv\Scripts\python.exe -m citeflow.tools --run-id N`.
+
+The hosted model is off by default. It needs `CITEFLOW_PROVIDER=anthropic`, `CITEFLOW_ALLOW_HOSTED=true` and a priced `CITEFLOW_ANTHROPIC_MODEL`; the spending limits in `.env.example` are checked before every hosted call.
 
 Run the checks:
 

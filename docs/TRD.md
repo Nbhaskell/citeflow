@@ -159,7 +159,9 @@ The exact table and column names go in `BACKEND_SCHEMA.md` before Phase 2.
 | `CITEFLOW_ANTHROPIC_MODEL` | empty (chosen after the first evaluation) | Hosted model id |
 | `CITEFLOW_SPEND_LIMIT_DAILY_USD` | `1.00` | Hosted spend limit per day |
 | `CITEFLOW_SPEND_LIMIT_TOTAL_USD` | `10.00` | Hosted spend limit in total |
-| `CITEFLOW_MAX_STEPS` | `20` | Step limit per run |
+| `CITEFLOW_MAX_STEPS` | `20` | Step limit per run (model calls) |
+| `CITEFLOW_MAX_TOKENS` | `300000` | Input plus output token limit per run |
+| `CITEFLOW_MAX_SECONDS` | `900` | Active time limit per run (a pause for an approval does not count) |
 | `CITEFLOW_SESSION_SECRET` | empty; required when deployed | Cookie signing |
 | `CITEFLOW_DEPLOYED` | `false` | Turns on secure cookies and refuses to start without a session secret |
 
