@@ -29,7 +29,13 @@ export const useToast = (): ToastApi => useContext(ToastContext);
 
 const LIFETIME_MS = 8000;
 
-function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => void }) {
+function ToastCard({
+  item,
+  onDone,
+}: {
+  item: ToastItem;
+  onDone: (id: number) => void;
+}) {
   const timer = useRef<number | undefined>(undefined);
   const start = useCallback(() => {
     window.clearTimeout(timer.current);
@@ -43,7 +49,13 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
   }, [start]);
 
   return (
-    <div className="toast" onMouseEnter={stop} onMouseLeave={start} onFocus={stop} onBlur={start}>
+    <div
+      className="toast"
+      onMouseEnter={stop}
+      onMouseLeave={start}
+      onFocus={stop}
+      onBlur={start}
+    >
       <span>{item.message}</span>
       {item.action && (
         <button
@@ -57,7 +69,11 @@ function ToastCard({ item, onDone }: { item: ToastItem; onDone: (id: number) => 
           {item.action.label}
         </button>
       )}
-      <button type="button" className="link-button" onClick={() => onDone(item.id)}>
+      <button
+        type="button"
+        className="link-button"
+        onClick={() => onDone(item.id)}
+      >
         Dismiss
       </button>
     </div>
@@ -69,10 +85,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const next = useRef(1);
   const show = useCallback((message: string, action?: ToastAction) => {
-    setItems((current) => [...current.slice(-2), { id: next.current++, message, action }]);
+    setItems((current) => [
+      ...current.slice(-2),
+      { id: next.current++, message, action },
+    ]);
   }, []);
   const done = useCallback(
-    (id: number) => setItems((current) => current.filter((item) => item.id !== id)),
+    (id: number) =>
+      setItems((current) => current.filter((item) => item.id !== id)),
     [],
   );
   const api = useMemo(() => ({ show }), [show]);

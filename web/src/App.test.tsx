@@ -42,17 +42,38 @@ function fakeApi() {
     if (url === "/api/auth/login") {
       const body = JSON.parse(String(init?.body)) as { password: string };
       if (body.password !== "right-password") {
-        return json({ error: { code: "bad_login", message: "The username or password is wrong.", request_id: "r1" } }, 401);
+        return json(
+          {
+            error: {
+              code: "bad_login",
+              message: "The username or password is wrong.",
+              request_id: "r1",
+            },
+          },
+          401,
+        );
       }
       loggedIn = true;
       return json(user);
     }
     if (!loggedIn) {
-      return json({ error: { code: "not_logged_in", message: "Log in first.", request_id: "r2" } }, 401);
+      return json(
+        {
+          error: {
+            code: "not_logged_in",
+            message: "Log in first.",
+            request_id: "r2",
+          },
+        },
+        401,
+      );
     }
     if (url === "/api/auth/me") return json(user);
     if (url.startsWith("/api/tasks")) return json([task]);
-    return json({ error: { code: "not_found", message: "No.", request_id: "r3" } }, 404);
+    return json(
+      { error: { code: "not_found", message: "No.", request_id: "r3" } },
+      404,
+    );
   });
   vi.stubGlobal("fetch", fetch);
   return fetch;
@@ -67,15 +88,29 @@ describe("App", () => {
   it("logs in after a wrong password and shows the queue with untrusted text as text", async () => {
     fakeApi();
     render(<App />);
-    fireEvent.change(await screen.findByLabelText("Username"), { target: { value: "rev1" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong" } });
+    fireEvent.change(await screen.findByLabelText("Username"), {
+      target: { value: "rev1" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "wrong" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("The username or password is wrong.");
-    expect(screen.getByLabelText("Password")).toHaveAttribute("aria-invalid", "true");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The username or password is wrong.",
+    );
+    expect(screen.getByLabelText("Password")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
 
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "right-password" } });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "right-password" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Log in" }));
-    expect(await screen.findByRole("link", { name: "Task 7" })).toHaveAttribute("href", "#/tasks/7");
+    expect(await screen.findByRole("link", { name: "Task 7" })).toHaveAttribute(
+      "href",
+      "#/tasks/7",
+    );
     expect(screen.getByText("<b>Lakeview</b>")).toBeInTheDocument(); // shown, not parsed
     expect(screen.getAllByText("Needs decision").length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Demo data/).length).toBeGreaterThan(0);
@@ -84,6 +119,8 @@ describe("App", () => {
   it("shows the login when there is no session", async () => {
     fakeApi();
     render(<App />);
-    expect(await screen.findByRole("button", { name: "Log in" })).toBeDisabled();
+    expect(
+      await screen.findByRole("button", { name: "Log in" }),
+    ).toBeDisabled();
   });
 });

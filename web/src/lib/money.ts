@@ -5,7 +5,9 @@ const MINUS = "−"; // a real minus sign, which a screen reader says as "minus"
 /** 388000 -> "$3,880.00". */
 export function dollars(cents: number): string {
   const absolute = BigInt(Math.abs(cents));
-  const whole = (absolute / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const whole = (absolute / 100n)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   const fraction = (absolute % 100n).toString().padStart(2, "0");
   return `${cents < 0 ? MINUS : ""}$${whole}.${fraction}`;
 }

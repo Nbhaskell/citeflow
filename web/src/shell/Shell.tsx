@@ -31,10 +31,14 @@ export default function Shell({
   children: ReactNode;
 }) {
   const route = useRoute();
-  const { last: status, load } = useApi("status", (signal) => api.status(signal), {
-    poll: true,
-    pollMs: 30_000,
-  });
+  const { last: status, load } = useApi(
+    "status",
+    (signal) => api.status(signal),
+    {
+      poll: true,
+      pollMs: 30_000,
+    },
+  );
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   const active = route.name === "task" ? "tasks" : route.name;
@@ -100,7 +104,8 @@ export default function Shell({
         {children}
       </main>
       <footer className="demo-footer">
-        Demo data. All vendors, purchase orders, emails and invoices are invented.
+        Demo data. All vendors, purchase orders, emails and invoices are
+        invented.
       </footer>
     </>
   );

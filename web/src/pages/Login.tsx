@@ -23,7 +23,8 @@ export default function Login({
     api.status(controller.signal).then(
       () => setReachable(true),
       (e: unknown) => {
-        if (!controller.signal.aborted) setReachable(!(e instanceof ApiError && e.code === UNREACHABLE));
+        if (!controller.signal.aborted)
+          setReachable(!(e instanceof ApiError && e.code === UNREACHABLE));
       },
     );
     return () => controller.abort();
@@ -49,7 +50,9 @@ export default function Login({
           <h1>
             <span className="brand-mark" aria-hidden="true" /> CiteFlow
           </h1>
-          <p className="quiet">Review the invoices an agent has checked. Nothing is paid or sent.</p>
+          <p className="quiet">
+            Review the invoices an agent has checked. Nothing is paid or sent.
+          </p>
           {ended && !error && (
             <p className="banner banner-warn" role="status">
               Your session ended. Log in again.
@@ -98,12 +101,14 @@ export default function Login({
           <p className="quiet small">
             {reachable === null && "Checking the API…"}
             {reachable === true && "The API is running."}
-            {reachable === false && "Cannot reach CiteFlow. Start it with: python -m citeflow"}
+            {reachable === false &&
+              "Cannot reach CiteFlow. Start it with: python -m citeflow"}
           </p>
         </section>
       </main>
       <footer className="demo-footer">
-        Demo data. All vendors, purchase orders, emails and invoices are invented.
+        Demo data. All vendors, purchase orders, emails and invoices are
+        invented.
       </footer>
     </>
   );

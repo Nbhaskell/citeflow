@@ -22,7 +22,12 @@ export class ApiError extends Error {
   readonly status: number;
   readonly requestId: string | null;
 
-  constructor(message: string, code: string, status = 0, requestId: string | null = null) {
+  constructor(
+    message: string,
+    code: string,
+    status = 0,
+    requestId: string | null = null,
+  ) {
     super(message);
     this.name = "ApiError";
     this.code = code;
@@ -40,8 +45,12 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
   try {
     response = await fetch(path, { credentials: "same-origin", ...init });
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new ApiError("Cannot reach CiteFlow. Start it with: python -m citeflow", UNREACHABLE);
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw error;
+    throw new ApiError(
+      "Cannot reach CiteFlow. Start it with: python -m citeflow",
+      UNREACHABLE,
+    );
   }
   if (response.ok) return response;
   let body: unknown = null;
@@ -61,7 +70,9 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
       : `The API answered with status ${response.status}.`,
     code,
     response.status,
-    typeof error?.request_id === "string" ? error.request_id : response.headers.get("x-request-id"),
+    typeof error?.request_id === "string"
+      ? error.request_id
+      : response.headers.get("x-request-id"),
   );
 }
 
@@ -72,7 +83,8 @@ async function json<T>(path: string, init: RequestInit = {}): Promise<T> {
 function post<T>(path: string, body?: unknown): Promise<T> {
   return json<T>(path, {
     method: "POST",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers:
+      body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }
@@ -84,15 +96,20 @@ export const api = {
     post<User>("/api/auth/login", { username, password }),
   logout: () => send("/api/auth/logout", { method: "POST" }),
   tasks: (status: string | undefined, signal?: AbortSignal) =>
-    json<TaskSummary[]>(`/api/tasks${status ? `?status=${encodeURIComponent(status)}` : ""}`, {
-      signal,
-    }),
-  task: (id: number, signal?: AbortSignal) => json<TaskDetail>(`/api/tasks/${id}`, { signal }),
+    json<TaskSummary[]>(
+      `/api/tasks${status ? `?status=${encodeURIComponent(status)}` : ""}`,
+      {
+        signal,
+      },
+    ),
+  task: (id: number, signal?: AbortSignal) =>
+    json<TaskDetail>(`/api/tasks/${id}`, { signal }),
   run: (id: number) => post<RunStarted>(`/api/tasks/${id}/run`),
   close: (id: number) => post<TaskOut>(`/api/tasks/${id}/close`),
   decide: (approvalId: number, decision: Decision) =>
     post<Approval>(`/api/approvals/${approvalId}`, decision),
-  exports: (signal?: AbortSignal) => json<ExportOut[]>("/api/exports", { signal }),
+  exports: (signal?: AbortSignal) =>
+    json<ExportOut[]>("/api/exports", { signal }),
   /** The CSV as a file to save, and the export id from the response header. */
   createExport: async (): Promise<{ file: Blob; name: string }> => {
     const response = await send("/api/exports", { method: "POST" });
@@ -104,5 +121,7 @@ export const api = {
 
 /** The message for a person, with the request id when there is one. */
 export function describe(error: ApiError): string {
-  return error.requestId ? `${error.message} (request ${error.requestId})` : error.message;
+  return error.requestId
+    ? `${error.message} (request ${error.requestId})`
+    : error.message;
 }

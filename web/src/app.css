@@ -50,3 +50,252 @@ a.filter-chip {
   margin: 0;
   color: var(--cite-danger-text);
 }
+
+/* --- dialog (from the sister project's review styles) ---------------------------------- */
+
+.dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
+  padding: 0;
+  color: var(--cite-text);
+  background: var(--cite-surface);
+  border: 1px solid var(--cite-border);
+  border-radius: var(--cite-radius-lg);
+  box-shadow: var(--cite-shadow-overlay);
+}
+
+.dialog::backdrop {
+  background: var(--cite-scrim);
+}
+
+.dialog-body {
+  padding: var(--cite-space-5);
+  overflow-wrap: anywhere;
+}
+
+.dialog-body h2 {
+  margin-top: 0;
+}
+
+.dialog-intro p {
+  margin: 0 0 0.4rem;
+}
+
+.dialog-actions,
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cite-space-2);
+  margin-top: var(--cite-space-4);
+}
+
+.dialog-actions {
+  justify-content: flex-end;
+}
+
+.field-wide {
+  width: 100%;
+}
+
+textarea {
+  padding: var(--cite-space-2) var(--cite-space-3);
+  width: 100%;
+  resize: vertical;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+/* --- task page ------------------------------------------------------------------------- */
+
+.task-head {
+  margin-bottom: var(--cite-space-5);
+}
+
+.task-head h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cite-space-3);
+  margin: 0 0 var(--cite-space-1);
+}
+
+.task-grid {
+  display: grid;
+  gap: var(--cite-space-5);
+}
+
+.task-main,
+.task-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cite-space-5);
+  min-width: 0;
+}
+
+@media (min-width: 60rem) {
+  .task-grid {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+  }
+}
+
+.task-grid h2 {
+  margin: 0 0 var(--cite-space-3);
+  font-size: 1.125rem;
+}
+
+.task-grid h3 {
+  margin: var(--cite-space-4) 0 var(--cite-space-2);
+  font-size: 1rem;
+}
+
+.decision {
+  border-color: var(--cite-primary);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--cite-space-1) var(--cite-space-4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--cite-muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.lines th,
+.lines td {
+  padding: var(--cite-space-1) var(--cite-space-2);
+  border-bottom: 1px solid var(--cite-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lines .num {
+  text-align: right;
+}
+
+.lines-wrap {
+  overflow-x: auto;
+}
+
+.findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cite-space-2);
+}
+
+.finding {
+  display: flex;
+  gap: var(--cite-space-2);
+  padding: var(--cite-space-2) var(--cite-space-3);
+  border-radius: var(--cite-radius-md);
+  background: var(--cite-warning-bg);
+  color: var(--cite-warning-text);
+}
+
+.finding-quiet {
+  background: var(--cite-neutral-bg);
+  color: var(--cite-neutral-text);
+}
+
+.finding-ok {
+  background: var(--cite-success-bg);
+  color: var(--cite-success-text);
+}
+
+.finding p {
+  margin: 0;
+}
+
+.text-block {
+  margin: 0;
+  padding: var(--cite-space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  background: var(--cite-canvas);
+  border: 1px solid var(--cite-border);
+  border-radius: var(--cite-radius-md);
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.json {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: var(--cite-text-small);
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps > li {
+  padding: var(--cite-space-2) 0;
+  border-bottom: 1px solid var(--cite-rule);
+}
+
+.steps > li:last-child {
+  border-bottom: 0;
+}
+
+.step-reason {
+  margin: var(--cite-space-1) 0;
+  color: var(--cite-muted);
+  overflow-wrap: anywhere;
+}
+
+.edit-form {
+  display: grid;
+  gap: var(--cite-space-3);
+}
+
+/* A long model note shows four lines; the full text is in the step details. */
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.metric-grid {
+  display: grid;
+  gap: var(--cite-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+.metric-grid h2 {
+  margin: 0 0 var(--cite-space-3);
+  font-size: 1.125rem;
+}
+
+.stack > * {
+  margin: 0;
+}
+
+main > h2 {
+  margin: var(--cite-space-6) 0 var(--cite-space-3);
+}

@@ -10,7 +10,9 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5177,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:8400" },
+    // The object form keeps the browser's Host header (a plain string target rewrites it), so
+    // the API's Origin check sees the same host as the Origin header.
+    proxy: { "/api": { target: "http://127.0.0.1:8400", changeOrigin: false } },
   },
   test: {
     environment: "jsdom",

@@ -40,13 +40,15 @@ describe("router", () => {
 describe("copy", () => {
   it("explains findings with their numbers in words", () => {
     expect(
-      explain({ code: "PRICE_HIGHER", line: 2, found: 480, expected: 450 }).detail,
+      explain({ code: "PRICE_HIGHER", line: 2, found: 480, expected: 450 })
+        .detail,
     ).toBe("Line 2: invoice $4.80, expected $4.50.");
-    expect(explain({ code: "QTY_HIGHER", line: 1, found: 12, expected: 10 }).detail).toBe(
-      "Line 1: invoice 12, expected 10.",
-    );
-    expect(explain({ code: "NEW_CODE", line: null, found: null, expected: null }).title).toBe(
-      "NEW_CODE",
-    );
+    expect(
+      explain({ code: "QTY_HIGHER", line: 1, found: 12, expected: 10 }).detail,
+    ).toBe("Line 1: invoice 12, expected 10.");
+    expect(
+      explain({ code: "NEW_CODE", line: null, found: null, expected: null })
+        .title,
+    ).toBe("NEW_CODE");
   });
 });

@@ -57,7 +57,9 @@ describe("Dialog", () => {
         <p>{"<script>x</script>"}</p>
       </Dialog>,
     );
-    expect(screen.getByRole("dialog", { name: "<b>bold?</b>" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "<b>bold?</b>" }),
+    ).toBeInTheDocument();
     expect(document.querySelector("script")).toBeNull();
   });
 });
@@ -84,10 +86,16 @@ describe("ReasonDialog", () => {
     const { onConfirm } = setup();
     const confirm = screen.getByRole("button", { name: "Accept" });
     expect(confirm).toBeDisabled();
-    expect(screen.getByText(/Write at least 12 characters. This will be recorded./)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Because…"), { target: { value: "too short" } });
+    expect(
+      screen.getByText(/Write at least 12 characters. This will be recorded./),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Because…"), {
+      target: { value: "too short" },
+    });
     expect(confirm).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Because…"), { target: { value: "  Checked the paper copy.  " } });
+    fireEvent.change(screen.getByLabelText("Because…"), {
+      target: { value: "  Checked the paper copy.  " },
+    });
     expect(confirm).toBeEnabled();
     expect(screen.getByText("This will be recorded.")).toBeInTheDocument();
     fireEvent.click(confirm);
@@ -96,15 +104,22 @@ describe("ReasonDialog", () => {
 
   it("does not count spaces as a reason", () => {
     setup();
-    fireEvent.change(screen.getByLabelText("Because…"), { target: { value: " ".repeat(30) } });
+    fireEvent.change(screen.getByLabelText("Because…"), {
+      target: { value: " ".repeat(30) },
+    });
     expect(screen.getByRole("button", { name: "Accept" })).toBeDisabled();
   });
 
   it("fills the reason from a quick choice, and Other clears it for typing", () => {
-    const { onConfirm } = setup({ quick: ["Not an invoice", "Other"], minLength: 3 });
+    const { onConfirm } = setup({
+      quick: ["Not an invoice", "Other"],
+      minLength: 3,
+    });
     fireEvent.click(screen.getByRole("button", { name: "Not an invoice" }));
     expect(screen.getByLabelText("Because…")).toHaveValue("Not an invoice");
-    expect(screen.getByRole("button", { name: "Not an invoice" })).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "Not an invoice" }),
+    ).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
     expect(onConfirm).toHaveBeenCalledWith("Not an invoice");
     fireEvent.click(screen.getByRole("button", { name: "Other" }));

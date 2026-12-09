@@ -21,7 +21,10 @@ export type IconName =
   | "retry"
   | "chevron";
 
-export const TASK_STATUS: Record<string, { label: string; tone: Tone; icon: IconName }> = {
+export const TASK_STATUS: Record<
+  string,
+  { label: string; tone: Tone; icon: IconName }
+> = {
   awaiting_approval: { label: "Needs decision", tone: "info", icon: "eye" },
   new: { label: "New", tone: "quiet", icon: "clock" },
   running: { label: "Agent working", tone: "quiet", icon: "clock" },
@@ -32,7 +35,13 @@ export const TASK_STATUS: Record<string, { label: string; tone: Tone; icon: Icon
 };
 
 export function taskStatus(code: string) {
-  return TASK_STATUS[code] ?? { label: code, tone: "quiet" as Tone, icon: "info" as IconName };
+  return (
+    TASK_STATUS[code] ?? {
+      label: code,
+      tone: "quiet" as Tone,
+      icon: "info" as IconName,
+    }
+  );
 }
 
 export const STOP_REASON: Record<string, string> = {
@@ -104,13 +113,17 @@ export function explain(f: FindingLike): { title: string; detail: string } {
   const expected = value(f.code, f.expected);
   switch (f.code) {
     case "ITEM_NOT_ON_PO":
-      return { title, detail: `${line}this item is not on the purchase order.` };
+      return {
+        title,
+        detail: `${line}this item is not on the purchase order.`,
+      };
     case "PO_CLOSED":
       return { title, detail: `${found} is closed.` };
     case "BANK_DETAILS_CHANGED":
       return {
         title,
-        detail: "The invoice asks for payment to other bank details than the vendor record.",
+        detail:
+          "The invoice asks for payment to other bank details than the vendor record.",
       };
     case "DUE_DATE_PAST":
       return { title, detail: `Due ${found}, before the email arrived.` };
@@ -120,7 +133,10 @@ export function explain(f: FindingLike): { title: string; detail: string } {
         detail: `An earlier invoice or payment entry from this vendor looks the same: ${found}.`,
       };
     default:
-      return { title, detail: `${line}invoice ${found}, expected ${expected}.` };
+      return {
+        title,
+        detail: `${line}invoice ${found}, expected ${expected}.`,
+      };
     // PRICE_HIGHER, QTY_HIGHER, TOTAL_MISMATCH (PO value) and MATH_ERROR (calculated value)
   }
 }
