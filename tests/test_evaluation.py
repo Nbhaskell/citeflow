@@ -152,6 +152,13 @@ def test_replace_blocks_only_touches_markers() -> None:
     )
 
 
+def test_replace_blocks_fills_an_empty_block() -> None:
+    text = "<!-- scores:summary:start -->\n<!-- scores:summary:end -->"
+    filled = score.replace_blocks(text, {"summary": "new"})
+    assert filled == "<!-- scores:summary:start -->\nnew\n<!-- scores:summary:end -->"
+    assert score.replace_blocks(filled, {"summary": "new"}) == filled
+
+
 @pytest.mark.skipif(not score.MANIFEST.exists(), reason="no evaluation report yet")
 def test_report_and_readme_match_the_run_files() -> None:
     assert score.main(["--check"]) == 0

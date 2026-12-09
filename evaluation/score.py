@@ -418,9 +418,9 @@ def blocks(runs: list[RunFile]) -> dict[str, str]:
 def replace_blocks(text: str, new: dict[str, str]) -> str:
     for name, body in new.items():
         pattern = re.compile(
-            rf"(<!-- scores:{name}:start -->\n).*?(\n<!-- scores:{name}:end -->)", re.S
+            rf"(<!-- scores:{name}:start -->\n).*?(<!-- scores:{name}:end -->)", re.S
         )
-        text = pattern.sub(lambda m: m.group(1) + body + m.group(2), text)  # noqa: B023
+        text = pattern.sub(lambda m: m.group(1) + body + "\n" + m.group(2), text)  # noqa: B023
     return text
 
 
