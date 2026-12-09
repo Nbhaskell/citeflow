@@ -171,6 +171,10 @@ def start_run(
 ) -> int:
     """Start a run on a new task, or a new run on a failed one."""
     with transaction(conn):
+        status = get_task(conn, task_id)["status"]
+        if status not in (TaskStatus.NEW, TaskStatus.FAILED):
+            # awaiting_approval -> running is an allowed edge, but only for a decision.
+            raise sm.IllegalTransition(f"A run cannot start on a task that is {status}.")
         _move_task(conn, task_id, TaskStatus.RUNNING, user_id=user_id)
         run_id = conn.execute(
             "INSERT INTO runs (task_id, provider, model, prompt_version, started_at) "

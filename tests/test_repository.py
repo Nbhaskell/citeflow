@@ -107,6 +107,8 @@ def test_a_write_tool_changes_nothing_until_a_person_decides(
         repo.add_step(conn, run, StepKind.MODEL_CALL)
     with pytest.raises(IllegalTransition, match="not running"):
         repo.request_approval(conn, reply_step, ApprovalKind.DRAFT_REPLY, REPLY)
+    with pytest.raises(IllegalTransition, match="awaiting_approval"):
+        start(conn, task)  # a new run cannot go around the pending approval
     assert count(conn, "steps") == 2
     assert count(conn, "payment_entries") == 0 and count(conn, "reply_drafts") == 0
     assert count(conn, "approvals") == 1
