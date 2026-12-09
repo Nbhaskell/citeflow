@@ -23,3 +23,8 @@ strict = true
 files = ["citeflow", "tools", "tests", "universe"]
 plugins = ["pydantic.mypy"]
 explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+# jsonschema ships no type hints; the stubs would be one more dependency for one import.
+module = ["jsonschema", "jsonschema.*"]
+ignore_missing_imports = true

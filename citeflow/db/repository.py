@@ -251,6 +251,18 @@ def set_step_result(conn: sqlite3.Connection, step_id: int, result: Any) -> None
         raise sm.IllegalTransition(f"Step {step_id} already has a result.")
 
 
+def set_tool_reasons(
+    conn: sqlite3.Connection, run_id: int, model_step_id: int, reason: str
+) -> None:
+    """Give the tool calls of one model call that call's reason (the model's text)."""
+    with transaction(conn):
+        conn.execute(
+            "UPDATE steps SET reason = ? WHERE run_id = ? AND kind = ? AND reason IS NULL"
+            " AND seq > (SELECT seq FROM steps WHERE id = ?)",
+            (reason, run_id, StepKind.TOOL_CALL, model_step_id),
+        )
+
+
 _END: dict[RunOutcome, TaskStatus] = {
     RunOutcome.DONE: TaskStatus.DONE,
     RunOutcome.STOPPED: TaskStatus.STOPPED,
