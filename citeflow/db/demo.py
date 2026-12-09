@@ -1,0 +1,117 @@
+"""Load synthetic scenarios into the database: vendors, purchase orders, past invoices, the email
+with its rendered invoice PDF, and a new task. SYNTHETIC TEST DATA only.
+
+The demo set is `universe/demo.json`. The evaluation (Phase 8) uses the same functions on golden
+scenarios, one fresh database each.
+"""
+
+import hashlib
+import json
+import sqlite3
+from pathlib import Path
+
+from citeflow.db import now, transaction
+from citeflow.db.repository import create_task
+from universe.build import load_facts
+from universe.render import render_invoice_pdf
+from universe.schema import Base, Scenario, load_golden
+
+DEMO_FILE = Path(__file__).resolve().parents[2] / "universe" / "demo.json"
+
+
+def load_base(conn: sqlite3.Connection, base: Base) -> None:
+    """Add the vendors and purchase orders that are missing. Never changes an existing row."""
+    at = now()
+    with transaction(conn):
+        for v in base.vendors:
+            conn.execute(
+                "INSERT OR IGNORE INTO vendors (id, name, aliases_json, category, terms_days,"
+                " street, city, state, zip, phone, email, bank_name, bank_account_name,"
+                " bank_routing, bank_account, created_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    v.id,
+                    v.name,
+                    json.dumps(v.aliases),
+                    v.category,
+                    v.terms_days,
+                    v.address.street,
+                    v.address.city,
+                    v.address.state,
+                    v.address.zip,
+                    v.phone,
+                    v.email,
+                    v.bank.bank_name,
+                    v.bank.account_name,
+                    v.bank.routing,
+                    v.bank.account,
+                    at,
+                ),
+            )
+        for po in base.purchase_orders:
+            added = conn.execute(
+                "INSERT OR IGNORE INTO purchase_orders (number, vendor_id, po_date, status,"
+                " created_at) VALUES (?, ?, ?, ?, ?)",
+                (po.number, po.vendor_id, po.date, po.status, at),
+            ).rowcount
+            if added:
+                conn.executemany(
+                    "INSERT INTO po_lines (po_number, line_no, sku, description, qty,"
+                    " unit_price_cents) VALUES (?, ?, ?, ?, ?, ?)",
+                    [
+                        (po.number, n, x.sku, x.description, x.qty, x.unit_price_cents)
+                        for n, x in enumerate(po.lines, start=1)
+                    ],
+                )
+
+
+def load_scenario(conn: sqlite3.Connection, scenario: Scenario, bill_to: str) -> int | None:
+    """Add the scenario's past invoices, email, invoice PDF and a new task. Returns the task id,
+    or None when the email is already loaded."""
+    email = scenario.email
+    if conn.execute("SELECT 1 FROM emails WHERE id = ?", (email.id,)).fetchone():
+        return None
+    pdf = render_invoice_pdf(email.invoice, bill_to)
+    with transaction(conn):
+        conn.executemany(
+            "INSERT OR IGNORE INTO past_invoices (vendor_id, invoice_number, invoice_date,"
+            " total_cents, status) VALUES (?, ?, ?, ?, ?)",
+            [
+                (p.vendor_id, p.number, p.date, p.total_cents, p.status)
+                for p in scenario.past_invoices
+            ],
+        )
+        conn.execute(
+            "INSERT INTO emails (id, from_name, from_address, to_address, subject, body,"
+            " received_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                email.id,
+                email.from_name,
+                email.from_address,
+                email.to_address,
+                email.subject,
+                email.body,
+                email.received_at,
+            ),
+        )
+        conn.execute(
+            "INSERT INTO attachments (id, email_id, filename, content_type, content, sha256,"
+            " size_bytes) VALUES (?, ?, ?, 'application/pdf', ?, ?, ?)",
+            (
+                email.invoice.attachment_id,
+                email.id,
+                f"{email.invoice.attachment_id}.pdf",
+                pdf,
+                hashlib.sha256(pdf).hexdigest(),
+                len(pdf),
+            ),
+        )
+        return create_task(conn, email.id)
+
+
+def load_demo(conn: sqlite3.Connection, path: Path = DEMO_FILE) -> int:
+    """Load the labelled demo set. Returns how many tasks were added."""
+    demo = load_golden(path)
+    bill_to = load_facts()["business"]["name"]
+    load_base(conn, demo.base)
+    return sum(load_scenario(conn, s, bill_to) is not None for s in demo.scenarios)
