@@ -1,8 +1,8 @@
 # Backend Schema: CiteFlow
 
-Version 1 (Phase 2). **This file wins on names.** Behavior comes from `TRD.md`. Tests read sections 1 and 4 of this file and compare them with the code and the database, so a change here without a change in code (or the reverse) fails the test suite.
+Version 1 (Phase 2), with migration 0002. **This file wins on names.** Behavior comes from `TRD.md`. Tests read sections 1 and 4 of this file and compare them with the code and the database, so a change here without a change in code (or the reverse) fails the test suite.
 
-All data is synthetic. Money is integer cents (`*_cents`); cost is integer micro-dollars (`*_microusd`, 1 USD = 1,000,000). Times are ISO 8601 UTC strings to the millisecond, for example `2026-12-08T16:30:00.000Z`. Every table is `STRICT`; foreign keys are on.
+All data is synthetic. Money is integer cents (`*_cents`); cost is integer micro-dollars (`*_microusd`, 1 USD = 1,000,000). Times are ISO 8601 UTC strings to the millisecond, for example `2026-12-08T16:30:00.000Z`; synthetic times without a zone are loaded as UTC. Every table is `STRICT`; foreign keys are on.
 
 ## 1. Enumerations
 
@@ -168,7 +168,7 @@ Each enumeration is a `StrEnum` in `citeflow/models.py` and a `CHECK (column IN 
 | `status` | TEXT | `approval_status`, default `pending` |
 | `proposed_json` | TEXT | the tool arguments, valid JSON |
 | `final_json` | TEXT | the edited arguments; set exactly when `status` is `edited` |
-| `reason` | TEXT | required when `status` is `rejected` |
+| `reason` | TEXT | required when `status` is `rejected` (triggers from migration 0002) |
 | `decided_by` | INTEGER | references `users` |
 | `created_at` | TEXT | not null |
 | `decided_at` | TEXT | null exactly when `status` is `pending` |
@@ -264,6 +264,8 @@ Sessions and spend have no table: sessions live in signed cookies (`TRD.md` sect
 
 `approved`, `edited` and `rejected` are final.
 
+A proposal is refused with `InvalidProposal` when its shape is wrong, when a payment names a vendor that is not on file, or when a payment entry for the same vendor and invoice is already queued. The same checks apply to an edited proposal. The message names fields and rules only, never values. Steps and approvals are only added while the run has not ended and its task is `running`.
+
 ### Payment entry
 
 | From | To | Trigger |
@@ -297,4 +299,4 @@ SELECT status, COUNT(*) FROM approvals WHERE status <> 'pending' GROUP BY status
 - Files in `citeflow/db/migrations/` are numbered and append-only (`0001_init.sql`, `0002_...`). Never edit an applied migration.
 - `python -m citeflow.db migrate` applies pending migrations in order, each in one transaction, and records them in `schema_migrations`. Running it again changes nothing.
 - A test applies every migration to an empty database and compares the `CHECK` lists with the enums in `citeflow/models.py` and with section 1 of this file.
-- Demo data is not a migration. `python -m citeflow.db load-demo` loads `universe/demo.json` and renders its invoice PDFs; emails that are already loaded are skipped.
+- Demo data is not a migration. `python -m citeflow.db load-demo` loads `universe/demo.json` and renders its invoice PDFs; an email that is already loaded with the same content is skipped, and an email whose id is loaded with other content is refused.

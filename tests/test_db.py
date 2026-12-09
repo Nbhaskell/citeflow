@@ -51,7 +51,7 @@ def test_migrating_again_applies_nothing_and_changes_nothing(conn: sqlite3.Conne
     assert migrate(conn) == []
     assert snapshot(conn) == before
     rows = conn.execute("SELECT version, name FROM schema_migrations").fetchall()
-    assert [tuple(r) for r in rows] == [(1, "init")]
+    assert [tuple(r) for r in rows] == [(1, "init"), (2, "reject_reason")]
 
 
 def test_foreign_keys_are_enforced(conn: sqlite3.Connection) -> None:
@@ -129,6 +129,9 @@ def test_cli_migrates_then_loads_the_demo_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     db = tmp_path / "sub" / "citeflow.db"
+    monkeypatch.chdir(tmp_path)  # no local .env file is read
+    for name in ("CITEFLOW_PROVIDER", "CITEFLOW_ALLOW_HOSTED", "CITEFLOW_ANTHROPIC_MODEL"):
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("CITEFLOW_DB_PATH", str(db))
     assert main(["migrate"]) == 0
     assert main(["load-demo"]) == 0

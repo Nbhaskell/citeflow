@@ -4,10 +4,9 @@ import sqlite3
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
 
 from citeflow.db import repository as repo
-from citeflow.db.demo import DEMO_FILE, load_base, load_demo, load_scenario
+from citeflow.db.demo import DEMO_FILE, load_base, load_demo, load_scenario, utc_time
 from citeflow.models import (
     ApprovalKind,
     ApprovalStatus,
@@ -101,10 +100,14 @@ def test_a_write_tool_changes_nothing_until_a_person_decides(
     conn: sqlite3.Connection, task: int
 ) -> None:
     run = start(conn, task)
+    reply_step = repo.add_step(conn, run, StepKind.TOOL_CALL, tool_name=ToolName.DRAFT_REPLY)
     write_call(conn, run, ApprovalKind.PROPOSE_PAYMENT_ENTRY, PAYMENT)
-    write_call_reply = repo.add_step(conn, run, StepKind.TOOL_CALL, tool_name=ToolName.DRAFT_REPLY)
-    with pytest.raises(IllegalTransition):  # the run is paused: a second write must wait
-        repo.request_approval(conn, write_call_reply, ApprovalKind.DRAFT_REPLY, REPLY)
+    # The run is paused: it takes no steps and no second write until a person decides.
+    with pytest.raises(IllegalTransition, match="not running"):
+        repo.add_step(conn, run, StepKind.MODEL_CALL)
+    with pytest.raises(IllegalTransition, match="not running"):
+        repo.request_approval(conn, reply_step, ApprovalKind.DRAFT_REPLY, REPLY)
+    assert count(conn, "steps") == 2
     assert count(conn, "payment_entries") == 0 and count(conn, "reply_drafts") == 0
     assert count(conn, "approvals") == 1
 
@@ -146,6 +149,7 @@ def test_an_approval_is_decided_once(conn: sqlite3.Connection, task: int) -> Non
         {"amount_cents": 0},
         {"due_date": "2026-02-30"},
         {"extra": 1},
+        {"vendor_id": "X01"},
     ],
 )
 def test_a_payment_proposal_with_a_bad_shape_is_refused(
@@ -153,8 +157,11 @@ def test_a_payment_proposal_with_a_bad_shape_is_refused(
 ) -> None:
     run = start(conn, task)
     step = repo.add_step(conn, run, StepKind.TOOL_CALL, tool_name=ToolName.PROPOSE_PAYMENT_ENTRY)
-    with pytest.raises(ValidationError):
-        repo.request_approval(conn, step, ApprovalKind.PROPOSE_PAYMENT_ENTRY, {**PAYMENT, **change})
+    bad = {**PAYMENT, "invoice_number": "CNRY-7731", **change}
+    with pytest.raises(repo.InvalidProposal) as error:
+        repo.request_approval(conn, step, ApprovalKind.PROPOSE_PAYMENT_ENTRY, bad)
+    # The message names fields and rules only, so it is safe to log and to show the model.
+    assert not any(str(v) in str(error.value) for v in [*change.values(), "CNRY-7731"])
     assert count(conn, "approvals") == 0 and status(conn, task) is TaskStatus.RUNNING
 
 
@@ -169,13 +176,29 @@ def test_one_invoice_is_never_queued_twice(conn: sqlite3.Connection, task: int) 
     run = start(conn, task)
     first = write_call(conn, run, ApprovalKind.PROPOSE_PAYMENT_ENTRY, PAYMENT)
     repo.decide_approval(conn, first, ApprovalStatus.APPROVED)
-    second = write_call(conn, run, ApprovalKind.PROPOSE_PAYMENT_ENTRY, PAYMENT)
-    with pytest.raises(sqlite3.IntegrityError):
-        repo.decide_approval(conn, second, ApprovalStatus.APPROVED)
-    # The failed decision left everything as it was.
-    assert repo.get_approval(conn, second)["status"] == "pending"
+    step = repo.add_step(conn, run, StepKind.TOOL_CALL, tool_name=ToolName.PROPOSE_PAYMENT_ENTRY)
+    with pytest.raises(repo.InvalidProposal, match="already queued"):
+        repo.request_approval(conn, step, ApprovalKind.PROPOSE_PAYMENT_ENTRY, PAYMENT)
+    assert status(conn, task) is TaskStatus.RUNNING
+    # An edit that turns another proposal into the same invoice is refused as well.
+    other = write_call(
+        conn, run, ApprovalKind.PROPOSE_PAYMENT_ENTRY, {**PAYMENT, "invoice_number": "B"}
+    )
+    with pytest.raises(repo.InvalidProposal, match="already queued"):
+        repo.decide_approval(conn, other, ApprovalStatus.EDITED, edited=PAYMENT)
+    assert repo.get_approval(conn, other)["status"] == "pending"
     assert status(conn, task) is TaskStatus.AWAITING_APPROVAL
     assert count(conn, "payment_entries") == 1
+
+
+def test_an_ended_run_cannot_ask_for_an_approval(conn: sqlite3.Connection, task: int) -> None:
+    first = start(conn, task)
+    step = repo.add_step(conn, first, StepKind.TOOL_CALL, tool_name=ToolName.DRAFT_REPLY)
+    repo.end_run(conn, first, RunOutcome.FAILED, fail_reason=FailReason.STEP_LIMIT)
+    start(conn, task)  # a new run on the same task
+    with pytest.raises(IllegalTransition, match="ended"):
+        repo.request_approval(conn, step, ApprovalKind.DRAFT_REPLY, REPLY)
+    assert count(conn, "approvals") == 0 and status(conn, task) is TaskStatus.RUNNING
 
 
 def test_a_stop_records_its_reason_and_can_only_be_closed(
@@ -269,3 +292,47 @@ def test_the_demo_loads_every_record_once(conn: sqlite3.Connection) -> None:
     assert pdf["content"].startswith(b"%PDF") and len(pdf["content"]) == pdf["size_bytes"]
     dup = next(s for s in DEMO.scenarios if s.family == "duplicate_invoice")
     assert count(conn, "past_invoices") == len(dup.past_invoices)
+
+
+def test_the_database_refuses_a_rejection_without_a_reason(
+    conn: sqlite3.Connection, task: int
+) -> None:
+    run = start(conn, task)
+    approval = write_call(conn, run, ApprovalKind.DRAFT_REPLY, REPLY)
+    for reason in (None, "  "):
+        with pytest.raises(sqlite3.IntegrityError, match="needs a reason"):
+            conn.execute(
+                "UPDATE approvals SET status = 'rejected', reason = ?, decided_at = 'x'"
+                " WHERE id = ?",
+                (reason, approval),
+            )
+    assert repo.get_approval(conn, approval)["status"] == "pending"
+
+
+def test_another_email_with_a_loaded_id_is_refused(conn: sqlite3.Connection) -> None:
+    load_demo(conn)
+    other = next(s for s in DEMO.scenarios if s.email.id != CLEAN.email.id)
+    clash = other.model_copy(
+        update={"email": other.email.model_copy(update={"id": CLEAN.email.id})}
+    )
+    with pytest.raises(ValueError, match="different content"):
+        load_scenario(conn, clash, "Kestrel Hollow Plumbing")
+    assert load_scenario(conn, CLEAN, "Kestrel Hollow Plumbing") is None  # same email: skipped
+
+
+@pytest.mark.parametrize(
+    ("given", "stored"),
+    [
+        ("2026-12-02T14:29:00", "2026-12-02T14:29:00.000Z"),
+        ("2026-12-02T14:29:00.123456+00:00", "2026-12-02T14:29:00.123Z"),
+        ("2026-12-02T09:29:00-05:00", "2026-12-02T14:29:00.000Z"),
+    ],
+)
+def test_received_times_are_stored_in_the_schema_format(given: str, stored: str) -> None:
+    assert utc_time(given) == stored
+
+
+def test_loaded_emails_use_the_schema_time_format(conn: sqlite3.Connection) -> None:
+    load_demo(conn)
+    times = [r[0] for r in conn.execute("SELECT received_at FROM emails")]
+    assert times and all(t.endswith("Z") and len(t) == 24 for t in times)

@@ -88,3 +88,12 @@ The TRD lists task statuses but not the transitions; the transitions in `BACKEND
 
 ### D-026. Demo loader and log test
 `python -m citeflow.db load-demo` migrates, then loads `universe/demo.json`: vendors, purchase orders, past invoices, the email, the rendered PDF and a `new` task per scenario. Emails already loaded are skipped, so it can run again. The evaluation will use the same `load_base` and `load_scenario` functions. The repository logs ids and statuses only; `tests/test_logs.py` runs canary names, text and amounts through every logging path and searches all log records and console output for them.
+
+### D-027. Fixes from the Phase 2 code review
+A code review of the Phase 2 changes on 2026-12-09 found 8 issues. All were fixed:
+- A payment proposal for a vendor not on file, or for an invoice already queued, is refused when the write tool is called (`InvalidProposal`), not when a person approves. Edited proposals get the same checks.
+- `request_approval` and `add_step` refuse a run that has ended or whose task is not `running`, so a paused run takes no steps.
+- Proposal errors name fields and rules only, never values, so they are safe to log and to return to the model.
+- Migration `0002_reject_reason.sql` adds triggers, because the `CHECK` on `approvals.reason` in 0001 let a NULL reason pass (SQLite accepts a `CHECK` that evaluates to NULL). A new migration was used instead of an edit, because 0001 was already applied and pushed.
+- The demo loader refuses an email whose id is already loaded with other content, and stores `received_at` in the schema's UTC format.
+- The command-line test no longer reads a local `.env` file.

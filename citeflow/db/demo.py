@@ -8,6 +8,7 @@ scenarios, one fresh database each.
 import hashlib
 import json
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 
 from citeflow.db import now, transaction
@@ -17,6 +18,13 @@ from universe.render import render_invoice_pdf
 from universe.schema import Base, Scenario, load_golden
 
 DEMO_FILE = Path(__file__).resolve().parents[2] / "universe" / "demo.json"
+
+
+def utc_time(value: str) -> str:
+    """The schema's time format. Synthetic times without a zone are taken as UTC."""
+    t = datetime.fromisoformat(value)
+    t = t.replace(tzinfo=UTC) if t.tzinfo is None else t.astimezone(UTC)
+    return t.strftime("%Y-%m-%dT%H:%M:%S.") + f"{t.microsecond // 1000:03d}Z"
 
 
 def load_base(conn: sqlite3.Connection, base: Base) -> None:
@@ -67,11 +75,19 @@ def load_base(conn: sqlite3.Connection, base: Base) -> None:
 
 def load_scenario(conn: sqlite3.Connection, scenario: Scenario, bill_to: str) -> int | None:
     """Add the scenario's past invoices, email, invoice PDF and a new task. Returns the task id,
-    or None when the email is already loaded."""
+    or None when the same email is already loaded. Raises ValueError when another email has the
+    same id."""
     email = scenario.email
-    if conn.execute("SELECT 1 FROM emails WHERE id = ?", (email.id,)).fetchone():
-        return None
     pdf = render_invoice_pdf(email.invoice, bill_to)
+    stored = conn.execute(
+        "SELECT e.subject, e.body, a.sha256 FROM emails e JOIN attachments a ON a.email_id = e.id"
+        " WHERE e.id = ?",
+        (email.id,),
+    ).fetchone()
+    if stored:
+        if tuple(stored) != (email.subject, email.body, hashlib.sha256(pdf).hexdigest()):
+            raise ValueError(f"Email {email.id} is already loaded with different content.")
+        return None
     with transaction(conn):
         conn.executemany(
             "INSERT OR IGNORE INTO past_invoices (vendor_id, invoice_number, invoice_date,"
@@ -91,7 +107,7 @@ def load_scenario(conn: sqlite3.Connection, scenario: Scenario, bill_to: str) ->
                 email.to_address,
                 email.subject,
                 email.body,
-                email.received_at,
+                utc_time(email.received_at),
             ),
         )
         conn.execute(

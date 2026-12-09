@@ -12,7 +12,7 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from citeflow import statemachine as sm
 from citeflow.db import now, transaction
@@ -34,6 +34,11 @@ log = logging.getLogger("citeflow.db")
 
 class NotFound(Exception):
     """No row with that id."""
+
+
+class InvalidProposal(ValueError):
+    """A write tool's proposal cannot be accepted. The message names fields and rules only, never
+    the values, so it is safe to log and to return to the model."""
 
 
 class ReplyProposal(BaseModel):
@@ -61,6 +66,29 @@ PROPOSALS: dict[ApprovalKind, type[ReplyProposal] | type[PaymentProposal]] = {
     ApprovalKind.DRAFT_REPLY: ReplyProposal,
     ApprovalKind.PROPOSE_PAYMENT_ENTRY: PaymentProposal,
 }
+
+
+def _proposal(
+    conn: sqlite3.Connection, kind: ApprovalKind, data: dict[str, Any]
+) -> ReplyProposal | PaymentProposal:
+    """Validate a proposal's shape, and for a payment, that it can be queued."""
+    try:
+        proposal = PROPOSALS[kind].model_validate(data)
+    except ValidationError as error:
+        problems = ", ".join(
+            f"{'.'.join(str(p) for p in e['loc']) or 'proposal'}: {e['type']}"
+            for e in error.errors(include_input=False, include_url=False)
+        )
+        raise InvalidProposal(f"Invalid {kind.value} proposal ({problems}).") from None
+    if isinstance(proposal, PaymentProposal):
+        if not conn.execute("SELECT 1 FROM vendors WHERE id = ?", (proposal.vendor_id,)).fetchone():
+            raise InvalidProposal("The vendor_id is not a vendor on file.")
+        if conn.execute(
+            "SELECT 1 FROM payment_entries WHERE vendor_id = ? AND invoice_number = ?",
+            (proposal.vendor_id, proposal.invoice_number),
+        ).fetchone():
+            raise InvalidProposal("A payment entry for this vendor and invoice is already queued.")
+    return proposal
 
 
 def _one(conn: sqlite3.Connection, sql: str, key: object) -> sqlite3.Row:
@@ -174,10 +202,10 @@ def add_step(
     cost_microusd: int = 0,
     duration_ms: int = 0,
 ) -> int:
-    """Record one model call or tool call and add its tokens and cost to the run."""
-    if get_run(conn, run_id)["outcome"] is not None:
-        raise sm.IllegalTransition(f"Run {run_id} has ended; it takes no more steps.")
+    """Record one model call or tool call and add its tokens and cost to the run. Only a run that
+    is going (not ended, not paused for an approval) takes steps."""
     with transaction(conn):
+        _require_active(conn, run_id)
         seq = conn.execute(
             "SELECT COALESCE(MAX(seq), 0) + 1 FROM steps WHERE run_id = ?", (run_id,)
         ).fetchone()[0]
@@ -241,6 +269,15 @@ def end_run(
     log.info("run %d ended: %s", run_id, outcome.value)
 
 
+def _require_active(conn: sqlite3.Connection, run_id: int) -> sqlite3.Row:
+    run = get_run(conn, run_id)
+    if run["outcome"] is not None:
+        raise sm.IllegalTransition(f"Run {run_id} has ended.")
+    if get_task(conn, run["task_id"])["status"] != TaskStatus.RUNNING:
+        raise sm.IllegalTransition(f"Run {run_id} is not running.")
+    return run
+
+
 # Approvals
 
 
@@ -253,14 +290,14 @@ def request_approval(
 ) -> int:
     """What a write tool does: record a pending approval and pause the run. Nothing else changes.
 
-    Raises pydantic.ValidationError when the proposal has the wrong shape.
+    Raises InvalidProposal when the proposal has the wrong shape or cannot be queued.
     """
-    proposal = PROPOSALS[kind].model_validate(proposed)
-    step = _one(conn, "SELECT * FROM steps WHERE id = ?", step_id)
-    if step["tool_name"] != kind.value:
-        raise sm.IllegalTransition(f"Step {step_id} is not a {kind.value} call.")
-    run = get_run(conn, step["run_id"])
     with transaction(conn):
+        proposal = _proposal(conn, kind, proposed)
+        step = _one(conn, "SELECT * FROM steps WHERE id = ?", step_id)
+        if step["tool_name"] != kind.value:
+            raise sm.IllegalTransition(f"Step {step_id} is not a {kind.value} call.")
+        run = _require_active(conn, step["run_id"])
         _move_task(conn, run["task_id"], TaskStatus.AWAITING_APPROVAL)
         approval_id = conn.execute(
             "INSERT INTO approvals (task_id, run_id, step_id, kind, proposed_json, created_at) "
@@ -285,15 +322,15 @@ def decide_approval(
 
     Approved applies the proposal; edited applies the edited action; rejected applies nothing.
     """
-    approval = get_approval(conn, approval_id)
-    kind = ApprovalKind(approval["kind"])
-    sm.check_approval(
-        ApprovalStatus(approval["status"]), decision, reason=reason, edited=edited is not None
-    )
-    final = None if edited is None else PROPOSALS[kind].model_validate(edited)
-    action = final or PROPOSALS[kind].model_validate_json(approval["proposed_json"])
-    at = now()
     with transaction(conn):
+        approval = get_approval(conn, approval_id)
+        kind = ApprovalKind(approval["kind"])
+        sm.check_approval(
+            ApprovalStatus(approval["status"]), decision, reason=reason, edited=edited is not None
+        )
+        final = None if edited is None else _proposal(conn, kind, edited)
+        action = final or _proposal(conn, kind, json.loads(approval["proposed_json"]))
+        at = now()
         conn.execute(
             "UPDATE approvals SET status = ?, final_json = ?, reason = ?, decided_by = ?,"
             " decided_at = ? WHERE id = ?",
