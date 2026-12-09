@@ -122,6 +122,7 @@ def test_every_trd_route_is_in_the_openapi_schema(db_path: Path) -> None:
         ("get", "/api/status"),
         ("post", "/api/auth/login"),
         ("post", "/api/auth/logout"),
+        ("get", "/api/auth/me"),
         ("get", "/api/tasks"),
         ("get", "/api/tasks/{task_id}"),
         ("get", "/api/attachments/{attachment_id}"),
@@ -175,6 +176,7 @@ def test_unknown_address_and_method(client: TestClient) -> None:
 @pytest.mark.parametrize(
     ("method", "path"),
     [
+        ("get", "/api/auth/me"),
         ("get", "/api/tasks"),
         ("get", f"/api/tasks/{TASK}"),
         ("get", "/api/attachments/att-0001"),
@@ -202,7 +204,7 @@ def test_login_sets_a_signed_http_only_cookie_and_logout_ends_it(db_path: Path) 
     cookie = response.headers["set-cookie"].lower()
     assert "citeflow_session=" in cookie and "httponly" in cookie and "samesite=lax" in cookie
     assert "secure" not in cookie
-    assert client.get("/api/tasks").status_code == 200
+    assert client.get("/api/auth/me").json() == {"id": 2, "username": "rev1", "role": "reviewer"}
     assert client.post("/api/auth/logout").status_code == 204
     assert client.get("/api/tasks").status_code == 401
 

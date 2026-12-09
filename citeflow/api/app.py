@@ -536,6 +536,11 @@ def create_app(settings: Settings, provider: ModelProvider | None = None) -> Fas
         request.session["user_id"] = found["id"]
         return UserOut(id=found["id"], username=found["username"], role=found["role"])
 
+    @app.get("/api/auth/me")
+    def me(found: User) -> UserOut:
+        """The logged-in user (401 when the session ended)."""
+        return UserOut(id=found["id"], username=found["username"], role=found["role"])
+
     @app.post("/api/auth/logout", status_code=204)
     def logout(request: Request) -> Response:
         request.session.clear()
