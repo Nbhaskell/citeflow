@@ -14,8 +14,6 @@ data/
 *.db-shm
 *.sqlite
 *.sqlite3
-# Delete the next line if the project has no evaluation runs
-eval/runs/
 
 # Python
 .venv/

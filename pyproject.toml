@@ -20,7 +20,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["citeflow", "tools", "tests", "universe"]
+files = ["citeflow", "evaluation", "tools", "tests", "universe"]
 plugins = ["pydantic.mypy"]
 explicit_package_bases = true
 
