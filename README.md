@@ -10,7 +10,7 @@ CiteFlow is an accounts-payable agent for a small business. A supplier invoice a
 
 ## Status
 
-Phases 0 to 6 (repository and tooling, synthetic business and golden scenarios, data layer, invoice parsing and checks, MCP tool server, agent loop and providers, API and approvals) are done. Runs start from the API or the command line; the approval screens come in Phase 7. See `docs/IMPLEMENTATION_PLAN.md`.
+Phases 0 to 6 (repository and tooling, synthetic business and golden scenarios, data layer, invoice parsing and checks, MCP tool server, agent loop and providers, API and approvals) are done. Phase 7 (the web UI: login, task queue, task page with the approval panel, exports and metrics) is built and waits for its acceptance check. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
@@ -57,6 +57,8 @@ The API (`docs/TRD.md` section 8) needs a login for every route except `/api/sta
 ```powershell
 .venv\Scripts\python.exe -m citeflow.db add-user reviewer1
 ```
+
+Open http://127.0.0.1:5177 and log in. The task queue lists the demo tasks (`python -m citeflow.db load-demo`). On a task page, **Start the agent** runs it; when the agent proposes a payment entry or a reply draft, the page shows the proposal beside the checks from code, the invoice, the purchase order, the email and the agent trace, with **Queue payment**, **Edit** and **Reject**. The **Exports** page writes the queued payment entries to a CSV file. Every screen is labelled as demo data.
 
 `POST /api/tasks/{id}/run` starts a run and `POST /api/approvals/{id}` approves, edits or rejects; the run then goes on in the background. `POST /api/exports` returns the queued payment entries as one CSV file.
 

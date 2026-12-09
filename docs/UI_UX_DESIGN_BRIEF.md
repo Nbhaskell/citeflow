@@ -33,6 +33,7 @@ Order on the page, top to bottom (one column below 60rem; at 60rem and wider the
    - `stopped`: the stop reason in words and **Close task** (primary, with confirmation: "The agent stopped. Handle the reason outside CiteFlow, then close the task.").
    - `running`: "The agent is working" with the number of steps so far; the page refreshes every 2 seconds. A running task that no run is driving (after a restart) shows **Resume the run**.
 2. **Decision panel** (only while an approval is pending): what the agent proposes, with its reason.
+   - When a check from code failed, a warning at the top of the panel names it: the agent can propose despite a failed check.
    - **Payment entry:** vendor (name and id), invoice number, amount, due date. A comparison line under the amount: "Invoice total $3,880.00" with "matches" or "differs by $X". Primary button: **Queue payment of $3,880.00**. Secondary: **Edit**, **Reject…**.
    - **Reply draft:** to, subject, body (as text). Primary: **Save draft reply** (it is never sent). Secondary: **Edit**, **Reject…**.
    - **Edit** turns the fields into inputs (amount in dollars, converted to cents in code); the primary button becomes **Queue edited payment** or **Save edited draft**, and **Cancel edit** returns to the proposal. API refusals (for example an invoice already queued) are shown under the form.
@@ -46,7 +47,7 @@ Order on the page, top to bottom (one column below 60rem; at 60rem and wider the
 8. **Results:** reply drafts and payment entries created on this task, with their status (queued, exported).
 
 ### 2.4 Exports
-- "Ready to export: N payment entries, total $X" from the queue.
+- "Ready to export: N payment entries" from the metrics (D-053).
 - Primary button **Export N payment entries to CSV**. Under it: "CiteFlow never pays anything. You import this file into your accounting software. Exported entries are not exported again."
 - After export, the browser downloads the file and the history updates.
 - **History:** date, entries, total, file hash (short). No download of a past file in v1.

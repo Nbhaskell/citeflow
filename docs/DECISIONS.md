@@ -246,3 +246,17 @@ Accepted limits:
 
 ### D-050. Phase 6 acceptance
 Phase 6 was accepted on 2026-12-09. API tests cover every route in `TRD.md` section 8, login, sessions, the login rate limit and the error shape. Approving, editing and rejecting each resume the run correctly (FakeProvider scripts through the API). A live check with the local model `qwen3:8b` went through the API from login to run, pause, approval, the end of the run and the CSV export; a second export was refused. All 560 tests pass and CI run 48378757298 passed. A code review of the phase found 8 issues: 4 fixed, 3 accepted as limits, 1 needed no change (D-049). Known limits are accepted: the run claim and the login rate limit are per process, and a decision sent right after a pause can get 409 and must be sent again.
+
+### D-051. The UI follows the Cite design system and reuses the sister project's web parts
+The web UI uses the shared Cite design system: `web/DESIGN.md` and `web/src/cite-tokens.css` are copied unchanged from the design source, as its adoption rule asks. The hash router, the API client error class, `useApi`, the dialog, reason dialog, toast, banner, empty state, skeleton and icon parts, and the base styles are copied from citetally and changed only where CiteFlow differs. CiteFlow styles that the copy does not have are in `web/src/app.css`. Screens, copy and states are in `docs/UI_UX_DESIGN_BRIEF.md`.
+
+### D-052. Evidence from code in the task detail, and the invoice PDF as a download
+`GET /api/tasks/{id}` also returns `evidence`, computed in code each time from the task's email and invoice: the parsed invoice fields, the vendor on file with the invoice's email domain, the purchase order the invoice names, and every finding of the comparison and the invoice checks, with a sentence for each check that could not run. The task page shows this beside the proposal, so a check the agent skipped is still shown, and a failed check is also named inside the decision panel. The tool server's read, compare and check logic was moved into shared functions for this, so the tools and the page use the same code. `GET /api/attachments/{id}` sends the invoice PDF as a download with a fixed file name and `nosniff`; the page never shows the PDF inside the app, because the PDF is untrusted. `GET /api/auth/me` returns the logged-in user, so the UI knows after a reload whether a session exists.
+
+### D-053. UI behavior choices
+- The task page refreshes every 2 seconds while a run goes on, and the queue every 5 seconds while a task is running. There is no push channel.
+- A decision that gets 409 `run_in_progress` (D-049) is sent once more after 1 second.
+- The exports page shows the number of queued entries from `GET /api/metrics`; the total of each export is in the history. There is no separate route for the queued entries.
+- Long model notes in the trace show four lines; the full note, the arguments and the result are in each step's details as JSON text.
+- The dev proxy keeps the browser's `Host` header (`changeOrigin: false`), so the API origin check (D-046) passes for the UI. Vite's plain string proxy form rewrites `Host` and every POST was refused.
+- No accessibility scanner was added: axe-core is MPL-2.0, a copyleft licence. The accessibility pass was done by hand (D-054).
