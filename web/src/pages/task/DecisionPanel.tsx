@@ -8,6 +8,7 @@ import {
   type Decision,
   type TaskDetail,
 } from "../../api/client";
+import { explain } from "../../lib/copy";
 import { dollars, parseDollars } from "../../lib/money";
 import ReasonDialog from "../../ui/ReasonDialog";
 import { useToast } from "../../ui/Toast";
@@ -81,6 +82,10 @@ export default function DecisionPanel({
   }
 
   const proposed = approval.proposed as unknown;
+  // The agent can propose despite a failed check: say so where the decision is made.
+  const problems = [
+    ...new Set(task.evidence.findings.map((f) => explain(f).title)),
+  ];
   return (
     <section className="card decision" aria-labelledby="decision-title">
       <h2 id="decision-title">
@@ -88,6 +93,14 @@ export default function DecisionPanel({
           ? "The agent proposes a payment entry"
           : "The agent proposes a reply draft"}
       </h2>
+      {problems.length > 0 && (
+        <p className="banner banner-warn">
+          {problems.length === 1
+            ? "A check from code failed"
+            : `${problems.length} checks from code failed`}
+          : {problems.join("; ")}. Read the checks below before you decide.
+        </p>
+      )}
       {step?.reason && (
         <p className="step-reason">Agent's reason: {step.reason}</p>
       )}

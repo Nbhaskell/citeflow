@@ -151,6 +151,9 @@ describe("Task page", () => {
       screen.getByText(/Must be checked: Price higher than the PO/),
     ).toBeInTheDocument();
     expect(
+      screen.getByText(/A check from code failed: Price higher than the PO./),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText("Line 1: invoice $4.80, expected $4.50.", {
         exact: false,
       }),
