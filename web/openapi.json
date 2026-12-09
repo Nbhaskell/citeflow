@@ -132,6 +132,34 @@
         "title": "AttachmentOut",
         "type": "object"
       },
+      "BankOut": {
+        "properties": {
+          "account": {
+            "title": "Account",
+            "type": "string"
+          },
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "bank_name": {
+            "title": "Bank Name",
+            "type": "string"
+          },
+          "routing": {
+            "title": "Routing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bank_name",
+          "account_name",
+          "routing",
+          "account"
+        ],
+        "title": "BankOut",
+        "type": "object"
+      },
       "Decision": {
         "additionalProperties": false,
         "description": "approve: apply the proposal. edit: apply `edited` instead. reject: apply nothing; a\nreason is required.",
@@ -266,6 +294,64 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "EvidenceOut": {
+        "description": "Computed in code from the email and the invoice, not taken from the model.",
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "invoice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "not_checked": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Checked",
+            "type": "array"
+          },
+          "purchase_order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseOrderOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VendorOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "invoice",
+          "vendor",
+          "purchase_order",
+          "findings",
+          "not_checked"
+        ],
+        "title": "EvidenceOut",
+        "type": "object"
+      },
       "ExportOut": {
         "properties": {
           "created_at": {
@@ -309,6 +395,172 @@
           "created_at"
         ],
         "title": "ExportOut",
+        "type": "object"
+      },
+      "FindingOut": {
+        "description": "`found` and `expected` are cents for money codes, otherwise text (for example a date).",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "found": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Found"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          }
+        },
+        "required": [
+          "code",
+          "line",
+          "found",
+          "expected"
+        ],
+        "title": "FindingOut",
+        "type": "object"
+      },
+      "InvoiceLineOut": {
+        "properties": {
+          "amount_cents": {
+            "title": "Amount Cents",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "unit_price_cents": {
+            "title": "Unit Price Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "description",
+          "qty",
+          "unit_price_cents",
+          "amount_cents"
+        ],
+        "title": "InvoiceLineOut",
+        "type": "object"
+      },
+      "InvoiceOut": {
+        "properties": {
+          "bank": {
+            "$ref": "#/components/schemas/BankOut"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "due_date": {
+            "title": "Due Date",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "po_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Po Number"
+          },
+          "subtotal_cents": {
+            "title": "Subtotal Cents",
+            "type": "integer"
+          },
+          "tax_cents": {
+            "title": "Tax Cents",
+            "type": "integer"
+          },
+          "total_cents": {
+            "title": "Total Cents",
+            "type": "integer"
+          },
+          "vendor_email": {
+            "title": "Vendor Email",
+            "type": "string"
+          },
+          "vendor_name": {
+            "title": "Vendor Name",
+            "type": "string"
+          },
+          "vendor_phone": {
+            "title": "Vendor Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "date",
+          "due_date",
+          "po_number",
+          "vendor_name",
+          "vendor_email",
+          "vendor_phone",
+          "lines",
+          "subtotal_cents",
+          "tax_cents",
+          "total_cents",
+          "bank",
+          "notes"
+        ],
+        "title": "InvoiceOut",
         "type": "object"
       },
       "Login": {
@@ -469,6 +721,75 @@
           "created_at"
         ],
         "title": "PaymentEntryOut",
+        "type": "object"
+      },
+      "PoLineOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "line_no": {
+            "title": "Line No",
+            "type": "integer"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "unit_price_cents": {
+            "title": "Unit Price Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_no",
+          "sku",
+          "description",
+          "qty",
+          "unit_price_cents"
+        ],
+        "title": "PoLineOut",
+        "type": "object"
+      },
+      "PurchaseOrderOut": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PoLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "po_date": {
+            "title": "Po Date",
+            "type": "string"
+          },
+          "po_number": {
+            "title": "Po Number",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "vendor_id": {
+            "title": "Vendor Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "po_number",
+          "vendor_id",
+          "po_date",
+          "status",
+          "lines"
+        ],
+        "title": "PurchaseOrderOut",
         "type": "object"
       },
       "ReplyDraftOut": {
@@ -869,6 +1190,9 @@
             "title": "Events",
             "type": "array"
           },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceOut"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -932,6 +1256,7 @@
           "reply_drafts",
           "payment_entries",
           "events",
+          "evidence",
           "running_now"
         ],
         "title": "TaskDetail",
@@ -1114,6 +1439,51 @@
         ],
         "title": "UserOut",
         "type": "object"
+      },
+      "VendorOut": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "bank_on_file": {
+            "$ref": "#/components/schemas/BankOut"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "terms_days": {
+            "title": "Terms Days",
+            "type": "integer"
+          },
+          "vendor_id": {
+            "title": "Vendor Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendor_id",
+          "name",
+          "aliases",
+          "email",
+          "phone",
+          "terms_days",
+          "bank_on_file"
+        ],
+        "title": "VendorOut",
+        "type": "object"
       }
     }
   },
@@ -1171,6 +1541,42 @@
           }
         },
         "summary": "Decide"
+      }
+    },
+    "/api/attachments/{attachment_id}": {
+      "get": {
+        "description": "Download an invoice PDF. It is sent as a download, never shown inside the app.",
+        "operationId": "attachment_api_attachments__attachment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "The PDF file"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Attachment"
       }
     },
     "/api/auth/login": {

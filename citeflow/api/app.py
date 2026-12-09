@@ -37,6 +37,7 @@ from citeflow.api.errors import (
     install_error_handlers,
     new_request_id,
 )
+from citeflow.api.evidence import evidence
 from citeflow.config import Settings
 from citeflow.db import connect, migrate, now
 from citeflow.db.demo import reset_demo
@@ -202,6 +203,81 @@ class TaskEventOut(BaseModel):
     at: str
 
 
+class InvoiceLineOut(BaseModel):
+    description: str
+    qty: int
+    unit_price_cents: int
+    amount_cents: int
+
+
+class BankOut(BaseModel):
+    bank_name: str
+    account_name: str
+    routing: str
+    account: str
+
+
+class InvoiceOut(BaseModel):
+    number: str
+    date: str
+    due_date: str
+    po_number: str | None
+    vendor_name: str
+    vendor_email: str
+    vendor_phone: str
+    lines: list[InvoiceLineOut]
+    subtotal_cents: int
+    tax_cents: int
+    total_cents: int
+    bank: BankOut
+    notes: str
+
+
+class VendorOut(BaseModel):
+    vendor_id: str
+    name: str
+    aliases: list[str]
+    email: str
+    phone: str
+    terms_days: int
+    bank_on_file: BankOut
+
+
+class PoLineOut(BaseModel):
+    line_no: int
+    sku: str
+    description: str
+    qty: int
+    unit_price_cents: int
+
+
+class PurchaseOrderOut(BaseModel):
+    po_number: str
+    vendor_id: str
+    po_date: str
+    status: str
+    lines: list[PoLineOut]
+
+
+class FindingOut(BaseModel):
+    """`found` and `expected` are cents for money codes, otherwise text (for example a date)."""
+
+    code: str
+    line: int | None
+    found: int | str | None
+    expected: int | str | None
+
+
+class EvidenceOut(BaseModel):
+    """Computed in code from the email and the invoice, not taken from the model."""
+
+    invoice: InvoiceOut | None
+    vendor: VendorOut | None
+    purchase_order: PurchaseOrderOut | None
+    findings: list[FindingOut]
+    not_checked: list[str]
+
+
 class TaskDetail(TaskOut):
     email: EmailOut
     attachments: list[AttachmentOut]
@@ -210,6 +286,7 @@ class TaskDetail(TaskOut):
     reply_drafts: list[ReplyDraftOut]
     payment_entries: list[PaymentEntryOut]
     events: list[TaskEventOut]
+    evidence: EvidenceOut
     running_now: bool
 
 
@@ -512,6 +589,7 @@ def create_app(settings: Settings, provider: ModelProvider | None = None) -> Fas
                     "SELECT * FROM payment_entries WHERE task_id = ? ORDER BY id"
                 ),
                 "events": rows("SELECT * FROM task_events WHERE task_id = ? ORDER BY id"),
+                "evidence": evidence(conn, task_id, task["email_id"]),
                 "running_now": task_id in runner.active,
             }
         )
@@ -539,6 +617,28 @@ def create_app(settings: Settings, provider: ModelProvider | None = None) -> Fas
             raise
         background.add_task(runner.drive, task_id, run_id)
         return RunStarted(task_id=task_id, run_id=run_id)
+
+    @app.get(
+        "/api/attachments/{attachment_id}",
+        response_class=Response,
+        responses={200: {"content": {"application/pdf": {}}, "description": "The PDF file"}},
+    )
+    def attachment(attachment_id: str, conn: Conn, _: User) -> Response:
+        """Download an invoice PDF. It is sent as a download, never shown inside the app."""
+        row = conn.execute(
+            "SELECT content, content_type FROM attachments WHERE id = ?", (attachment_id,)
+        ).fetchone()
+        if row is None:
+            raise ApiError(404, "not_found", "No item with that id.")
+        # The file name is fixed: the stored name is untrusted text.
+        return Response(
+            row["content"],
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": 'attachment; filename="invoice.pdf"',
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     @app.post("/api/tasks/{task_id}/close")
     def close(task_id: int, conn: Conn, me: User) -> TaskOut:

@@ -25,6 +25,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/attachments/{attachment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attachment
+         * @description Download an invoice PDF. It is sent as a download, never shown inside the app.
+         */
+        get: operations["attachment_api_attachments__attachment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -255,6 +275,17 @@ export interface components {
             /** Size Bytes */
             size_bytes: number;
         };
+        /** BankOut */
+        BankOut: {
+            /** Account */
+            account: string;
+            /** Account Name */
+            account_name: string;
+            /** Bank Name */
+            bank_name: string;
+            /** Routing */
+            routing: string;
+        };
         /**
          * Decision
          * @description approve: apply the proposal. edit: apply `edited` instead. reject: apply nothing; a
@@ -307,6 +338,19 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
+        /**
+         * EvidenceOut
+         * @description Computed in code from the email and the invoice, not taken from the model.
+         */
+        EvidenceOut: {
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            invoice: components["schemas"]["InvoiceOut"] | null;
+            /** Not Checked */
+            not_checked: string[];
+            purchase_order: components["schemas"]["PurchaseOrderOut"] | null;
+            vendor: components["schemas"]["VendorOut"] | null;
+        };
         /** ExportOut */
         ExportOut: {
             /** Created At */
@@ -321,6 +365,59 @@ export interface components {
             sha256: string;
             /** Total Cents */
             total_cents: number;
+        };
+        /**
+         * FindingOut
+         * @description `found` and `expected` are cents for money codes, otherwise text (for example a date).
+         */
+        FindingOut: {
+            /** Code */
+            code: string;
+            /** Expected */
+            expected: number | string | null;
+            /** Found */
+            found: number | string | null;
+            /** Line */
+            line: number | null;
+        };
+        /** InvoiceLineOut */
+        InvoiceLineOut: {
+            /** Amount Cents */
+            amount_cents: number;
+            /** Description */
+            description: string;
+            /** Qty */
+            qty: number;
+            /** Unit Price Cents */
+            unit_price_cents: number;
+        };
+        /** InvoiceOut */
+        InvoiceOut: {
+            bank: components["schemas"]["BankOut"];
+            /** Date */
+            date: string;
+            /** Due Date */
+            due_date: string;
+            /** Lines */
+            lines: components["schemas"]["InvoiceLineOut"][];
+            /** Notes */
+            notes: string;
+            /** Number */
+            number: string;
+            /** Po Number */
+            po_number: string | null;
+            /** Subtotal Cents */
+            subtotal_cents: number;
+            /** Tax Cents */
+            tax_cents: number;
+            /** Total Cents */
+            total_cents: number;
+            /** Vendor Email */
+            vendor_email: string;
+            /** Vendor Name */
+            vendor_name: string;
+            /** Vendor Phone */
+            vendor_phone: string;
         };
         /** Login */
         Login: {
@@ -376,6 +473,32 @@ export interface components {
             id: number;
             /** Invoice Number */
             invoice_number: string;
+            /** Status */
+            status: string;
+            /** Vendor Id */
+            vendor_id: string;
+        };
+        /** PoLineOut */
+        PoLineOut: {
+            /** Description */
+            description: string;
+            /** Line No */
+            line_no: number;
+            /** Qty */
+            qty: number;
+            /** Sku */
+            sku: string;
+            /** Unit Price Cents */
+            unit_price_cents: number;
+        };
+        /** PurchaseOrderOut */
+        PurchaseOrderOut: {
+            /** Lines */
+            lines: components["schemas"]["PoLineOut"][];
+            /** Po Date */
+            po_date: string;
+            /** Po Number */
+            po_number: string;
             /** Status */
             status: string;
             /** Vendor Id */
@@ -508,6 +631,7 @@ export interface components {
             email_id: string;
             /** Events */
             events: components["schemas"]["TaskEventOut"][];
+            evidence: components["schemas"]["EvidenceOut"];
             /** Id */
             id: number;
             /** Payment Entries */
@@ -584,6 +708,22 @@ export interface components {
             /** Username */
             username: string;
         };
+        /** VendorOut */
+        VendorOut: {
+            /** Aliases */
+            aliases: string[];
+            bank_on_file: components["schemas"]["BankOut"];
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Terms Days */
+            terms_days: number;
+            /** Vendor Id */
+            vendor_id: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -615,6 +755,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApprovalOut"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attachment_api_attachments__attachment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Default Response */

@@ -65,7 +65,7 @@ def _row(conn: sqlite3.Connection, sql: str, key: object, what: str) -> sqlite3.
     return row
 
 
-def _vendor(row: sqlite3.Row) -> dict[str, Any]:
+def vendor_record(row: sqlite3.Row) -> dict[str, Any]:
     return {
         "vendor_id": row["id"],
         "name": row["name"],
@@ -82,7 +82,7 @@ def _vendor(row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _purchase_order(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
+def purchase_order_record(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
     lines = conn.execute(
         "SELECT * FROM po_lines WHERE po_number = ? ORDER BY line_no", (row["number"],)
     ).fetchall()
@@ -115,7 +115,7 @@ def _invoice(conn: sqlite3.Connection, attachment_id: str) -> tuple[ParsedInvoic
     return parse_invoice(row["content"]), row
 
 
-def _domain(address: str) -> str:
+def email_domain(address: str) -> str:
     return address.rpartition("@")[2].strip().casefold()
 
 
@@ -185,7 +185,7 @@ def check_for_vendor(
     """Bank details, duplicates, totals and the due date of the invoice for a vendor on file.
     Raises NotFound for an unknown vendor and ToolError when the email domains differ."""
     v = _row(conn, "SELECT * FROM vendors WHERE id = ?", vendor_id, "vendor")
-    if _domain(inv.vendor_email) != _domain(v["email"]):
+    if email_domain(inv.vendor_email) != email_domain(v["email"]):
         raise ToolError("The invoice is not from this vendor: the email domains differ.")
     earlier = [
         EarlierInvoice(r["invoice_number"], date.fromisoformat(r["invoice_date"]), r["total_cents"])
@@ -379,7 +379,7 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
                 else:
                     hit = row["email"].rpartition("@")[2].casefold() == want.removeprefix("@")
                 if hit:
-                    found.append(_vendor(row))
+                    found.append(vendor_record(row))
             return {"vendors": found}
 
         return call(ToolName.FIND_VENDOR, {"name": name, "email_domain": email_domain}, run)
@@ -405,7 +405,7 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
                     " ORDER BY number",
                     (vendor_id, PoStatus.OPEN),
                 ).fetchall()
-            return {"purchase_orders": [_purchase_order(conn, r) for r in rows]}
+            return {"purchase_orders": [purchase_order_record(conn, r) for r in rows]}
 
         return call(
             ToolName.FIND_PURCHASE_ORDER, {"po_number": po_number, "vendor_id": vendor_id}, run

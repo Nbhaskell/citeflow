@@ -138,7 +138,8 @@ The exact table and column names go in `BACKEND_SCHEMA.md` before Phase 2.
 |---|---|
 | `GET /api/status` | Version, database, provider settings, MCP server status, spend so far |
 | `POST /api/auth/login`, `POST /api/auth/logout` | Session login |
-| `GET /api/tasks`, `GET /api/tasks/{id}` | Queue and task detail with trace |
+| `GET /api/tasks`, `GET /api/tasks/{id}` | Queue and task detail with trace and the evidence computed in code |
+| `GET /api/attachments/{id}` | Download an invoice PDF (added in Phase 7, D-052) |
 | `POST /api/tasks/{id}/run` | Start or resume a run |
 | `POST /api/approvals/{id}` | Approve, edit or reject |
 | `POST /api/tasks/{id}/close` | Close a stopped task |

@@ -124,6 +124,7 @@ def test_every_trd_route_is_in_the_openapi_schema(db_path: Path) -> None:
         ("post", "/api/auth/logout"),
         ("get", "/api/tasks"),
         ("get", "/api/tasks/{task_id}"),
+        ("get", "/api/attachments/{attachment_id}"),
         ("post", "/api/tasks/{task_id}/run"),
         ("post", "/api/approvals/{approval_id}"),
         ("post", "/api/tasks/{task_id}/close"),
@@ -176,6 +177,7 @@ def test_unknown_address_and_method(client: TestClient) -> None:
     [
         ("get", "/api/tasks"),
         ("get", f"/api/tasks/{TASK}"),
+        ("get", "/api/attachments/att-0001"),
         ("post", f"/api/tasks/{TASK}/run"),
         ("post", "/api/approvals/1"),
         ("post", f"/api/tasks/{TASK}/close"),
@@ -630,3 +632,49 @@ def test_no_run_starts_during_a_demo_reset(db_path: Path, provider: FakeProvider
     runner.release(0)
     runner.claim(TASK)
     assert client.post("/api/demo/reset").status_code == 409
+
+
+# Evidence from code and the invoice download
+
+
+def task_by_email(client: TestClient, email_id: str) -> dict[str, Any]:
+    task = next(t for t in client.get("/api/tasks").json() if t["email_id"] == email_id)
+    return dict(client.get(f"/api/tasks/{task['id']}").json())
+
+
+def test_evidence_of_a_clean_invoice_is_computed_without_a_run(client: TestClient) -> None:
+    evidence = task_by_email(client, "msg-0001")["evidence"]
+    assert evidence["invoice"]["number"] == "LW2651"
+    assert evidence["invoice"]["total_cents"] == 388000
+    assert evidence["vendor"]["vendor_id"] == "V09"
+    assert evidence["purchase_order"]["po_number"] == "PO-3117"
+    assert evidence["findings"] == []
+    assert evidence["not_checked"] == []
+
+
+def test_evidence_names_the_checks_that_could_not_run(client: TestClient) -> None:
+    missing = task_by_email(client, "msg-0002")["evidence"]
+    assert missing["purchase_order"] is None
+    assert any("names no purchase order" in n for n in missing["not_checked"])
+    unknown = task_by_email(client, "msg-0006")["evidence"]
+    assert unknown["vendor"] is None
+    assert any("No vendor on file" in n for n in unknown["not_checked"])
+
+
+@pytest.mark.parametrize(
+    ("email_id", "code"),
+    [("msg-0003", "DUPLICATE_SUSPECT"), ("msg-0004", "BANK_DETAILS_CHANGED")],
+)
+def test_evidence_shows_findings_from_code(client: TestClient, email_id: str, code: str) -> None:
+    codes = [f["code"] for f in task_by_email(client, email_id)["evidence"]["findings"]]
+    assert code in codes
+
+
+def test_the_invoice_pdf_is_a_download_with_a_fixed_name(client: TestClient) -> None:
+    response = client.get("/api/attachments/att-0001")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"] == 'attachment; filename="invoice.pdf"'
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.content.startswith(b"%PDF")
+    assert client.get("/api/attachments/att-9999").status_code == 404
