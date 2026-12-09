@@ -1,6 +1,6 @@
 # Backend Schema: CiteFlow
 
-Version 1 (Phase 2), with migration 0002. **This file wins on names.** Behavior comes from `TRD.md`. Tests read sections 1 and 4 of this file and compare them with the code and the database, so a change here without a change in code (or the reverse) fails the test suite.
+Version 1 (Phase 2), with migrations 0002 and 0003. **This file wins on names.** Behavior comes from `TRD.md`. Tests read sections 1 and 4 of this file and compare them with the code and the database, so a change here without a change in code (or the reverse) fails the test suite.
 
 All data is synthetic. Money is integer cents (`*_cents`); cost is integer micro-dollars (`*_microusd`, 1 USD = 1,000,000). Times are ISO 8601 UTC strings to the millisecond, for example `2026-12-08T16:30:00.000Z`; synthetic times without a zone are loaded as UTC. Every table is `STRICT`; foreign keys are on.
 
@@ -227,7 +227,14 @@ Each enumeration is a `StrEnum` in `citeflow/models.py` and a `CHECK (column IN 
 
 **`schema_migrations`**: `version` INTEGER primary key, `name` TEXT, `applied_at` TEXT.
 
-Sessions and spend have no table: sessions live in signed cookies (`TRD.md` section 10), and spend so far is the sum of `steps.cost_microusd`.
+**`spend_archive`** (migration 0003): hosted spend of runs that a demo reset deleted, so that the spending limits still count it.
+
+| Column | Type | Rule |
+|---|---|---|
+| `day` | TEXT | primary key, UTC date `YYYY-MM-DD` |
+| `cost_microusd` | INTEGER | >= 0 |
+
+Sessions have no table: they live in signed cookies (`TRD.md` section 10). Hosted spend so far is the sum of `steps.cost_microusd` of `anthropic` runs plus `spend_archive`.
 
 ## 3. JSON shapes
 
@@ -286,7 +293,7 @@ SELECT invoice_number, total_cents FROM past_invoices WHERE vendor_id = :vendor_
 UNION ALL
 SELECT invoice_number, amount_cents FROM payment_entries WHERE vendor_id = :vendor_id;
 
--- Hosted spend today
+-- Hosted spend today (plus spend_archive rows with day >= today)
 SELECT COALESCE(SUM(s.cost_microusd), 0) FROM steps s JOIN runs r ON r.id = s.run_id
 WHERE r.provider = 'anthropic' AND s.started_at >= :today_utc;
 

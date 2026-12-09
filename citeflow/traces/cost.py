@@ -1,6 +1,7 @@
 """Hosted model cost and spend so far, in integer micro-dollars (docs/BACKEND_SCHEMA.md section 1).
 
-Spend has no table: it is the sum of `steps.cost_microusd` of hosted runs.
+Spend is the sum of `steps.cost_microusd` of hosted runs, plus `spend_archive`, which keeps the
+spend of runs that a demo reset deleted.
 """
 
 import sqlite3
@@ -58,10 +59,25 @@ def usd_to_microusd(usd: Decimal) -> int:
 
 
 def spent_microusd(conn: sqlite3.Connection, since: str | None = None) -> int:
-    """Hosted spend in total, or from `since` (an ISO time) on."""
+    """Hosted spend in total, or from `since` (an ISO time) on. Archived spend counts from the
+    start of its day."""
     row = conn.execute(
-        "SELECT COALESCE(SUM(s.cost_microusd), 0) FROM steps s JOIN runs r ON r.id = s.run_id"
-        " WHERE r.provider = ? AND (? IS NULL OR s.started_at >= ?)",
-        (Provider.ANTHROPIC, since, since),
+        "SELECT (SELECT COALESCE(SUM(s.cost_microusd), 0) FROM steps s"
+        " JOIN runs r ON r.id = s.run_id WHERE r.provider = ? AND (? IS NULL OR s.started_at >= ?))"
+        " + (SELECT COALESCE(SUM(cost_microusd), 0) FROM spend_archive"
+        " WHERE ? IS NULL OR day >= substr(?, 1, 10))",
+        (Provider.ANTHROPIC, since, since, since, since),
     ).fetchone()
     return int(row[0])
+
+
+def archive_spend(conn: sqlite3.Connection) -> None:
+    """Add the hosted spend of every run to `spend_archive`, by day, before the runs are
+    deleted. Call inside the transaction that deletes them."""
+    conn.execute(
+        "INSERT INTO spend_archive (day, cost_microusd)"
+        " SELECT substr(s.started_at, 1, 10), SUM(s.cost_microusd) FROM steps s"
+        " JOIN runs r ON r.id = s.run_id WHERE r.provider = ? GROUP BY 1"
+        " ON CONFLICT (day) DO UPDATE SET cost_microusd = cost_microusd + excluded.cost_microusd",
+        (Provider.ANTHROPIC,),
+    )

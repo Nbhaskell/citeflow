@@ -25,6 +25,7 @@ TABLES = {
     "reply_drafts",
     "exports",
     "payment_entries",
+    "spend_archive",
 }
 
 
@@ -51,7 +52,11 @@ def test_migrating_again_applies_nothing_and_changes_nothing(conn: sqlite3.Conne
     assert migrate(conn) == []
     assert snapshot(conn) == before
     rows = conn.execute("SELECT version, name FROM schema_migrations").fetchall()
-    assert [tuple(r) for r in rows] == [(1, "init"), (2, "reject_reason")]
+    assert [tuple(r) for r in rows] == [
+        (1, "init"),
+        (2, "reject_reason"),
+        (3, "spend_archive"),
+    ]
 
 
 def test_foreign_keys_are_enforced(conn: sqlite3.Connection) -> None:
@@ -148,3 +153,4 @@ def test_timestamps_are_iso_utc_and_strictly_increasing() -> None:
     stamps = [now() for _ in range(50)]
     assert stamps == sorted(set(stamps))
     assert all(s.endswith("Z") and len(s) == 24 for s in stamps)
+

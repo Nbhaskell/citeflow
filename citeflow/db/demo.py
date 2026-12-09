@@ -13,6 +13,7 @@ from pathlib import Path
 
 from citeflow.db import now, transaction
 from citeflow.db.repository import create_task
+from citeflow.traces.cost import archive_spend
 from universe.build import load_facts
 from universe.render import render_invoice_pdf
 from universe.schema import Base, Scenario, load_golden
@@ -131,3 +132,33 @@ def load_demo(conn: sqlite3.Connection, path: Path = DEMO_FILE) -> int:
     bill_to = load_facts()["business"]["name"]
     load_base(conn, demo.base)
     return sum(load_scenario(conn, s, bill_to) is not None for s in demo.scenarios)
+
+
+# Children before parents. Users and spend_archive stay.
+_RESET_ORDER = (
+    "payment_entries",
+    "exports",
+    "reply_drafts",
+    "approvals",
+    "steps",
+    "runs",
+    "task_events",
+    "tasks",
+    "attachments",
+    "emails",
+    "past_invoices",
+    "po_lines",
+    "purchase_orders",
+    "vendors",
+)
+
+
+def reset_demo(conn: sqlite3.Connection, path: Path = DEMO_FILE) -> int:
+    """Delete all business and work data, then load the demo set again. Users stay, and the
+    hosted spend of the deleted runs moves to `spend_archive`, so the spending limits still
+    count it. Returns how many tasks were added."""
+    with transaction(conn):
+        archive_spend(conn)
+        for table in _RESET_ORDER:
+            conn.execute(f"DELETE FROM {table}")  # names from the constant above, never input
+        return load_demo(conn, path)
