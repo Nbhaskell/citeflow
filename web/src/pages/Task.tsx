@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { api, ApiError, describe, type TaskDetail } from "../api/client";
-import { FAIL_REASON, STOP_REASON, taskStatus } from "../lib/copy";
+import { FAIL_REASON, STOP_REASON, TOOL, taskStatus } from "../lib/copy";
 import { dollars } from "../lib/money";
 import { hrefFor } from "../lib/router";
 import { shortTime } from "../lib/time";
@@ -90,6 +90,7 @@ function Header({ task, reload }: { task: TaskDetail; reload: () => void }) {
   const status = taskStatus(task.status);
   const lastRun = task.runs.at(-1);
   const steps = lastRun?.steps.length ?? 0;
+  const lastStep = lastRun?.steps.at(-1)?.tool_name ?? null;
 
   async function act(fn: () => Promise<unknown>, done: string) {
     setWorking(true);
@@ -154,12 +155,9 @@ function Header({ task, reload }: { task: TaskDetail; reload: () => void }) {
           {FAIL_REASON[lastRun?.fail_reason ?? ""] ?? lastRun?.fail_reason}
         </p>
       )}
-      {task.status === "running" && (
-        <p role="status">
-          {task.running_now
-            ? `The agent is working (${steps} steps so far).`
-            : "The run is not being driven (the API restarted)."}
-        </p>
+      {task.running_now && <Working steps={steps} last={lastStep} />}
+      {task.status === "running" && !task.running_now && (
+        <p role="status">The run is not being driven (the API restarted).</p>
       )}
       <div className="actions-row">
         {task.status === "new" && run("Start the agent")}
@@ -206,6 +204,25 @@ function Header({ task, reload }: { task: TaskDetail; reload: () => void }) {
         </Dialog>
       )}
     </header>
+  );
+}
+
+/** A panel that cannot be missed while a run goes on. Only its first sentence is announced. */
+function Working({ steps, last }: { steps: number; last: string | null }) {
+  return (
+    <div className="working">
+      <div className="progress progress-wide" aria-hidden="true" />
+      <p>
+        <strong role="status">The agent is working.</strong>{" "}
+        {steps === 0
+          ? "It is reading the email."
+          : `${steps} ${steps === 1 ? "step" : "steps"} so far${last ? `; last: ${TOOL[last] ?? last}` : ""}.`}{" "}
+        <span className="quiet">
+          With the local model a run takes a few minutes. This page updates by
+          itself.
+        </span>
+      </p>
+    </div>
   );
 }
 

@@ -103,6 +103,12 @@ export default function Tasks({ status }: { status?: string }) {
                     </td>
                     <td data-label="Status">
                       <span className={`chip chip-${s.tone}`}>{s.label}</span>
+                      {t.status === "running" && (
+                        <span
+                          className="progress progress-inline"
+                          aria-hidden="true"
+                        />
+                      )}
                       {t.stop_reason && (
                         <span className="row-note">
                           {STOP_REASON[t.stop_reason] ?? t.stop_reason}

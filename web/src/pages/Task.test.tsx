@@ -231,3 +231,59 @@ describe("Task page", () => {
     expect(decisions).toHaveLength(2);
   });
 });
+
+describe("Task page while a run goes on", () => {
+  it("shows a working panel with a progress bar and the last step", async () => {
+    const running = {
+      ...detail("approved"),
+      status: "running",
+      running_now: true,
+      runs: [
+        {
+          id: 1,
+          provider: "ollama",
+          model: "qwen3:8b",
+          prompt_version: "v1",
+          started_at: "2026-12-09T10:00:00Z",
+          ended_at: null,
+          outcome: null,
+          fail_reason: null,
+          input_tokens: 0,
+          output_tokens: 0,
+          cached_tokens: 0,
+          cost_microusd: 0,
+          steps: [
+            {
+              id: 1,
+              seq: 1,
+              kind: "tool_call",
+              tool_name: "read_invoice",
+              arguments: {},
+              result: {},
+              reason: null,
+              error: null,
+              duration_ms: 5,
+              input_tokens: 0,
+              output_tokens: 0,
+              cached_tokens: 0,
+              cost_microusd: 0,
+              started_at: "2026-12-09T10:00:01Z",
+            },
+          ],
+        },
+      ],
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json(running)),
+    );
+    page();
+    expect(
+      await screen.findByText("The agent is working."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/1 step so far; last: Read the invoice\./),
+    ).toBeInTheDocument();
+    expect(document.querySelector(".working .progress")).not.toBeNull();
+  });
+});

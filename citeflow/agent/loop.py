@@ -53,6 +53,17 @@ TOOL_NAMES = {t.value for t in ToolName}
 WRITE_TOOLS = {ToolName.DRAFT_REPLY, ToolName.PROPOSE_PAYMENT_ENTRY}
 REASON_CHARS = 500
 
+
+def thinking_tail(thinking: str) -> str:
+    """The end of the model's reasoning, at most REASON_CHARS, starting at a sentence."""
+    thinking = thinking.strip()
+    if len(thinking) <= REASON_CHARS:
+        return thinking
+    tail = thinking[-REASON_CHARS:]
+    breaks = [i + 1 for i in (tail.find(". "), tail.find("\n")) if i != -1]
+    return "…" + (tail[min(breaks) :] if breaks else tail).lstrip()
+
+
 UNKNOWN_TOOL = "Unknown tool. Use one of the listed tools."
 NOT_RUN = "Not run: an earlier call in the same turn paused or ended the run."
 REFUSED_BY_SERVER = "Invalid arguments: the tool server refused them."
@@ -164,7 +175,7 @@ async def _model_call(
         _fail(conn, run_id, FailReason.PROVIDER_ERROR)
         return None
     # qwen3 often calls tools with no text; the end of its reasoning says why.
-    reason = reply.text[:REASON_CHARS] or reply.thinking[-REASON_CHARS:] or None
+    reason = reply.text[:REASON_CHARS] or thinking_tail(reply.thinking) or None
     step_id = add_step(
         conn,
         run_id,

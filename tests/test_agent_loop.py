@@ -438,8 +438,8 @@ def test_every_step_has_reason_tokens_time_and_cost(db: sqlite3.Connection) -> N
         == [
             ("model_call", "Read the email first."),
             ("tool_call", "Read the email first."),
-            ("model_call", THINKING[-500:]),  # no text: the end of the reasoning
-            ("tool_call", THINKING[-500:]),
+            ("model_call", "…" + THINKING[-500:]),  # no text: the end of the reasoning
+            ("tool_call", "…" + THINKING[-500:]),
         ]
     )
     assert all(s["duration_ms"] is not None and s["started_at"] for s in rows)
@@ -471,3 +471,15 @@ def test_untrusted_text_cannot_close_its_block() -> None:
 
 def _data(text: str) -> str:
     return text[text.index(OPEN) + len(OPEN) : text.rindex(CLOSE)]
+
+
+def test_a_long_reasoning_is_cut_at_a_sentence() -> None:
+    from citeflow.agent.loop import REASON_CHARS, thinking_tail
+
+    assert thinking_tail("  Short reason.  ") == "Short reason."
+    long = "x" * 600 + "partial word. Then the invoice matches the PO. So propose the payment."
+    tail = thinking_tail(long)
+    assert tail == "…Then the invoice matches the PO. So propose the payment."
+    assert len(tail) <= REASON_CHARS + 1
+    no_break = "y" * 800
+    assert thinking_tail(no_break) == "…" + "y" * REASON_CHARS
