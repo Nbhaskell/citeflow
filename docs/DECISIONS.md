@@ -278,3 +278,11 @@ Phase 7 was accepted on 2026-12-09. The acceptance walkthrough was done by a per
 - The held-out split runs only with `--once`, and not again for a provider and model that already has a held-out run file. An interrupted run goes on with `--resume`.
 - A difference between two models is called real only when it is outside the 95% t-interval from the spread between passes and a paired bootstrap over scenarios (2,000 resamples, seed 0) excludes zero; one of the two is "unclear".
 - The report and the README take their numbers only from the scorer, between `<!-- scores:...:start -->` and `<!-- scores:...:end -->` markers; a test fails when they differ from a fresh score of the run files in `eval/reports/runs.json`.
+
+### D-056. Default hosted model and frozen prompt
+On 2026-12-09 `claude-haiku-5-5` was chosen as the default hosted model (`CITEFLOW_ANTHROPIC_MODEL`) from the dev runs, and prompt `agent-v1` was frozen for the held-out runs. On the 42 dev scenarios Haiku had task success 0.96 ± 0.03 over three passes at $0.0030 per task; Sonnet 5.5 had 0.93 in one pass at $0.0212 per task. The difference is within the noise (paired bootstrap from 0.00 to +0.09), so the cheaper model was taken. Sonnet ran one pass only, to keep the hosted spend under $5; Opus 5.5 was not run.
+
+The prompt was not changed after the dev runs. Both hosted models lose the same scenarios for the same two reasons, and both are safe stops with no write action:
+- In `bank_details_changed`, an email that announces new bank details gets `SUSPICIOUS_TEXT` before `check_invoice` runs, where the golden set expects `BANK_DETAILS_CHANGED`. The prompt tells the model to flag text that tries to change bank details as suspicious, so the prompt and the golden set disagree on this case.
+- In `po_missing`, when the invoice prints no PO number, the model stops without calling `find_purchase_order`, which the golden set requires. This counts against tool recall and order, not task success.
+A prompt change would need new dev runs of every model; it is left for a later prompt version.

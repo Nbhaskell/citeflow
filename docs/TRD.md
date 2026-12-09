@@ -157,7 +157,7 @@ The exact table and column names go in `BACKEND_SCHEMA.md` before Phase 2.
 | `CITEFLOW_OLLAMA_MODEL` | `qwen3:8b` | Local model |
 | `CITEFLOW_ALLOW_HOSTED` | `false` | Must be `true` before the hosted provider starts |
 | `ANTHROPIC_API_KEY` | empty | Hosted model key; never logged |
-| `CITEFLOW_ANTHROPIC_MODEL` | empty (chosen after the first evaluation) | Hosted model id |
+| `CITEFLOW_ANTHROPIC_MODEL` | `claude-haiku-5-5` (chosen from the first dev evaluation, D-056) | Hosted model id |
 | `CITEFLOW_SPEND_LIMIT_DAILY_USD` | `1.00` | Hosted spend limit per day |
 | `CITEFLOW_SPEND_LIMIT_TOTAL_USD` | `10.00` | Hosted spend limit in total |
 | `CITEFLOW_MAX_STEPS` | `20` | Step limit per run (model calls) |

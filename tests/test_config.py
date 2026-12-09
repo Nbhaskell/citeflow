@@ -30,7 +30,7 @@ def test_defaults() -> None:
     assert s.allow_hosted is False
     assert s.ollama_url == "http://127.0.0.1:11434"
     assert s.ollama_model == "qwen3:8b"
-    assert s.anthropic_model is None
+    assert s.anthropic_model == "claude-haiku-5-5"
     assert s.db_path == Path("data/citeflow.db")
 
 
@@ -53,9 +53,9 @@ def test_hosted_provider_refused_without_switch() -> None:
         make(CITEFLOW_PROVIDER="anthropic", CITEFLOW_ANTHROPIC_MODEL="claude-x")
 
 
-def test_hosted_provider_needs_a_model() -> None:
-    with pytest.raises(ValidationError, match="CITEFLOW_ANTHROPIC_MODEL"):
-        make(CITEFLOW_PROVIDER="anthropic", CITEFLOW_ALLOW_HOSTED="true")
+def test_hosted_provider_uses_the_default_model() -> None:
+    s = make(CITEFLOW_PROVIDER="anthropic", CITEFLOW_ALLOW_HOSTED="true")
+    assert s.model == "claude-haiku-5-5"
 
 
 def test_hosted_provider_allowed_with_switch_and_model() -> None:

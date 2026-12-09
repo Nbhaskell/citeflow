@@ -28,8 +28,10 @@ class Settings(BaseSettings):
     )
     ollama_model: str = Field(default="qwen3:8b", validation_alias="CITEFLOW_OLLAMA_MODEL")
     allow_hosted: bool = Field(default=False, validation_alias="CITEFLOW_ALLOW_HOSTED")
-    # Chosen after the first evaluation (PRD open question 2), so there is no default.
-    anthropic_model: str | None = Field(default=None, validation_alias="CITEFLOW_ANTHROPIC_MODEL")
+    # Chosen from the first dev evaluation (D-056).
+    anthropic_model: str | None = Field(
+        default="claude-haiku-5-5", validation_alias="CITEFLOW_ANTHROPIC_MODEL"
+    )
     # Optional: without it the Anthropic SDK uses its own credentials (`ant auth login`).
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
     spend_limit_daily_usd: Decimal = Field(
