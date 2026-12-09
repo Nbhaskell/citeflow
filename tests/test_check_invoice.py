@@ -133,3 +133,10 @@ def test_dev_golden_invoices_check_as_expected(s: Scenario) -> None:
     }
     # Exactly the planted check codes: no false alarm on any other dev invoice.
     assert found == set(s.expected.codes_include) & PLANTED
+
+
+def test_a_queued_entry_with_the_same_amount_is_a_duplicate_on_any_date() -> None:
+    queued = EarlierInvoice("INV-0", None, EXACT.total_cents)
+    assert run(earlier=[queued]) == [Finding(C.DUPLICATE_SUSPECT, found="INV-0")]
+    other = EarlierInvoice("INV-0", None, EXACT.total_cents + 1)
+    assert run(earlier=[other]) == []

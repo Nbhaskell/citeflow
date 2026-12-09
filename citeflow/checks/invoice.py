@@ -17,10 +17,11 @@ DUPLICATE_WINDOW_DAYS = 14  # D-029: a monthly repeat order with the same amount
 
 @dataclass(frozen=True)
 class EarlierInvoice:
-    """A past invoice or a queued payment entry of the same vendor."""
+    """A past invoice or a queued payment entry of the same vendor. A queued entry has no
+    invoice date (None): it is not paid yet, so the same amount is a duplicate on any date."""
 
     invoice_number: str
-    invoice_date: date
+    invoice_date: date | None
     total_cents: int
 
 
@@ -37,7 +38,9 @@ def check_invoice(
     issued = date.fromisoformat(invoice.date)
     for e in earlier:
         same_number = e.invoice_number.strip().casefold() == invoice.number.strip().casefold()
-        close = abs((e.invoice_date - issued).days) <= DUPLICATE_WINDOW_DAYS
+        close = (
+            e.invoice_date is None or abs((e.invoice_date - issued).days) <= DUPLICATE_WINDOW_DAYS
+        )
         if same_number or (e.total_cents == invoice.total_cents and close):
             findings.append(Finding(CheckCode.DUPLICATE_SUSPECT, found=e.invoice_number))
     if bank_on_file is not None and (invoice.bank.routing, invoice.bank.account) != (

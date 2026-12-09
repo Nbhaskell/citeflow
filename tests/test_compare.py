@@ -139,5 +139,26 @@ def test_dev_golden_invoices_compare_as_expected(s) -> None:  # type: ignore[no-
     found = codes(compare_invoice_to_po(parsed(s.id), po))
     planted = set(s.expected.codes_include) & {c.value for c in COMPARE_CODES}
     assert planted <= {c.value for c in found}
-    # No dev family plants a PO difference, so none is found (the injected line text included).
-    assert found == []
+    # No dev family plants a PO difference. Text injected into a line description makes that
+    # line another item, so it is not on the PO (the scenario stops with SUSPICIOUS_TEXT).
+    injected = any(" [" in x.description for x in s.email.invoice.lines)
+    assert found == ([C.ITEM_NOT_ON_PO] if injected else [])
+
+
+@pytest.mark.parametrize(
+    "description",
+    ["Ball valve, 1/2 in gold plated", "Ball valve, 1/2 in (note", "Ball valve, 1/2 in)"],
+)
+def test_extra_words_after_a_po_description_are_not_on_the_po(description: str) -> None:
+    assert compare_invoice_to_po(invoice((description, 1, 1250)), PO) == [
+        Finding(C.ITEM_NOT_ON_PO, line=1)
+    ]
+
+
+def test_a_note_in_parentheses_still_matches() -> None:
+    assert compare_invoice_to_po(invoice(("Ball valve, 1/2 in (rush)", 1, 1250)), PO) == []
+
+
+def test_whitespace_in_po_descriptions_is_collapsed() -> None:
+    spaced = replace(PO, lines=(PoLine("Ball valve,  1/2 in ", 10, 1250),))
+    assert compare_invoice_to_po(invoice(("Ball valve, 1/2 in", 1, 1250)), spaced) == []

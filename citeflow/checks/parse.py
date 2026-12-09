@@ -5,8 +5,9 @@ fonts stays on one line. Table rows are cut into columns by x position. Money is
 integer cents and never passes through a float. The PDF text is untrusted: it is only matched
 against fixed patterns, and errors never quote it.
 
-shortcut: reads the three layouts `universe/render.py` draws (digital PDFs only, TRD section 2);
-a real supplier layout needs a template or a model-based reader (citetally) before it parses.
+shortcut: reads the three layouts `universe/render.py` draws (digital PDFs only, TRD section 2),
+and a description word too long for its column runs into the quantity column and fails; a real
+supplier layout needs a template or a model-based reader (citetally) before it parses.
 """
 
 import io
@@ -18,8 +19,10 @@ import pdfplumber
 
 # Column starts of the line-item table, in PDF points (universe/render.py: cols).
 _QTY_X, _UNIT_X, _AMOUNT_X = 330.0, 380.0, 460.0
-_MONEY = re.compile(r"^(\d{1,3}(?:,\d{3})*)\.(\d{2})$")
-_DATE = r"(\d{4}-\d{2}-\d{2})"
+# ASCII digits only: `\d` and str.isdigit() also accept other scripts and superscripts.
+_MONEY = re.compile(r"^([0-9]{1,3}(?:,[0-9]{3})*)\.([0-9]{2})$")
+_QTY = re.compile(r"[0-9]+")
+_DATE = r"([0-9]{4}-[0-9]{2}-[0-9]{2})"
 _FOOTER = "SYNTHETIC TEST DATA"
 _TABLE_HEADER = "Description Qty Unit Amount"
 
@@ -139,8 +142,8 @@ def _vendor_name(header: list[_Line]) -> str:
     first = header[0].text
     if first == "INVOICE" and len(header) > 1:  # layout 1: name on the left of line 2
         return header[1].between(0, 300)
-    if first.startswith("Tax invoice"):  # layout 2: name on the right of line 1
-        return header[0].between(200)
+    if first.startswith("Tax invoice "):  # layout 2: name on the right of line 1
+        return first.removeprefix("Tax invoice ")
     if first.endswith(" -- STATEMENT OF CHARGES"):  # layout 3
         return first.removesuffix(" -- STATEMENT OF CHARGES")
     raise InvoiceParseError("The invoice layout is not one this parser knows.")
@@ -163,7 +166,7 @@ def _items(rows: list[_Line]) -> tuple[ParsedLine, ...]:
         raise InvoiceParseError("The invoice has no line items.")
     parsed = []
     for description, qty, unit, amount in items:
-        if not qty.isdigit():
+        if not _QTY.fullmatch(qty):
             raise InvoiceParseError("A quantity is not a whole number.")
         parsed.append(ParsedLine(description, int(qty), money_cents(unit), money_cents(amount)))
     return tuple(parsed)
@@ -203,7 +206,9 @@ def parse_invoice(pdf: bytes) -> ParsedInvoice:
     numbers = re.fullmatch(r"Routing (\S+) Account (\S+)", lines[remit + 2].text)
     if numbers is None:
         raise InvoiceParseError("No routing and account numbers found.")
-    rest = [line.text for line in lines[remit + 3 :] if _FOOTER not in line.text]
+    rest = [line.text for line in lines[remit + 3 :]]
+    if rest and rest[-1].startswith(_FOOTER):
+        rest.pop()
     notes = " ".join(rest).removeprefix("Notes: ") if rest else ""
     po = _find(r"\bPO: (\S+)", header, "PO field")
     phone_email = re.search(r"(\d{3}-\d{4}) (\S+@\S+)", " ".join(line.text for line in header))

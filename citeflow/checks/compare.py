@@ -27,12 +27,14 @@ class PurchaseOrder:
 
 def _match(description: str, po: PurchaseOrder) -> int | None:
     """The PO line an invoice line bills. The PDF prints no SKU, so the invoice description must
-    start with the PO line's description (a note may follow); the longest match wins."""
-    matches = [
-        n
-        for n, line in enumerate(po.lines)
-        if description == line.description or description.startswith(line.description + " ")
-    ]
+    be the PO line's description, or that description and a note in parentheses; the longest
+    match wins. Whitespace is compared collapsed, as the parser reads it."""
+    text = " ".join(description.split())
+    matches = []
+    for n, line in enumerate(po.lines):
+        on_po = " ".join(line.description.split())
+        if text == on_po or (text.startswith(on_po + " (") and text.endswith(")")):
+            matches.append(n)
     return max(matches, key=lambda n: len(po.lines[n].description), default=None)
 
 

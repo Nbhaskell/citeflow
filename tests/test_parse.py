@@ -127,3 +127,28 @@ def test_an_unreadable_pdf_raises_without_quoting_it(pdf: bytes) -> None:
 def test_an_impossible_date_is_refused() -> None:
     with pytest.raises(InvoiceParseError, match="real date"):
         parse_invoice(render(edited(1, date="2026-02-30")))
+
+
+@pytest.mark.parametrize("text", ["\u0661\u0662.\u0665\u0660", "12.\u00b250", "\uff11.00"])
+def test_money_needs_ascii_digits(text: str) -> None:
+    with pytest.raises(InvoiceParseError):
+        money_cents(text)
+
+
+@pytest.mark.parametrize("qty", ["\u00b2", "\u0663"])
+def test_a_quantity_in_other_digits_is_a_parse_error(qty: str) -> None:
+    from citeflow.checks.parse import _items, _Line
+
+    row = _Line(((50.0, 55.0, "X"), (330.0, 335.0, qty), (380.0, 385.0, "1"), (460.0, 465.0, "1")))
+    with pytest.raises(InvoiceParseError, match="whole number"):
+        _items([row])
+
+
+def test_a_long_layout_2_vendor_name_is_read_whole() -> None:
+    name = "Northern Columbia River Plumbing Supply Company"  # starts left of x=200
+    assert parse_invoice(render(edited(2, vendor_name=name))).vendor_name == name
+
+
+def test_notes_that_quote_the_footer_are_kept() -> None:
+    notes = "Please note: the SYNTHETIC TEST DATA label is printed below."
+    assert parse_invoice(render(edited(1, notes=notes))).notes == notes

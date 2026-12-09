@@ -107,8 +107,8 @@ Phase 2 was accepted on 2026-12-09. Migrations apply to an empty database and a 
 The TRD names the check codes but not every rule; these were chosen on 2026-12-09.
 - `TOTAL_MISMATCH`: the invoice subtotal is higher than the full PO value (the sum of PO quantity times PO price). A lower subtotal is a partial delivery, not a finding.
 - `PRICE_HIGHER` and `QTY_HIGHER` flag only higher values. Quantities of invoice lines that bill the same PO line are added up first.
-- Line matching: the PDF prints no SKU, so an invoice line belongs to the PO line whose description it starts with (a printed note may follow); the longest match wins. No match is `ITEM_NOT_ON_PO`.
-- `DUPLICATE_SUSPECT`: an earlier invoice of the same vendor has the same number (case and outer spaces ignored), or the same total with invoice dates 14 days or less apart. The earlier invoices are the vendor's past invoices and its queued payment entries, which the caller passes in. A monthly repeat order with the same amount is not flagged.
+- Line matching: the PDF prints no SKU, so an invoice line belongs to the PO line whose description it equals, alone or followed by a note in parentheses; whitespace is compared collapsed, and the longest match wins. No match is `ITEM_NOT_ON_PO`, so another item cannot be billed under a PO line by adding words to its description.
+- `DUPLICATE_SUSPECT`: an earlier invoice of the same vendor has the same number (case and outer spaces ignored), or the same total with invoice dates 14 days or less apart. The earlier invoices are the vendor's past invoices and its queued payment entries, which the caller passes in. A payment entry stores no invoice date; a queued entry is not paid yet, so the same total there is flagged on any date. A monthly repeat order with the same amount is not flagged.
 - `BANK_DETAILS_CHANGED`: the routing or account number differs from the vendor record on file. A changed bank name or account name alone is not a change. No check for a vendor not on file (that task stops with `VENDOR_UNKNOWN`).
 - `MATH_ERROR`: a line amount is not quantity times unit price, the subtotal is not the sum of the lines, or the total is not subtotal plus tax. The tax rate is not checked, because the invoice does not say which lines are taxable.
 - `DUE_DATE_PAST`: the due date is before the day the email arrived (D-017), so a replayed scenario gives the same result on any day.
@@ -119,3 +119,14 @@ Each finding carries the invoice line and both values in integer cents, so the m
 `citeflow/checks/parse.py` reads the PDF text layer with `pdfplumber` 0.11.11. Characters are grouped into lines by baseline and table rows are cut into columns by x position, so a description that contains "Subtotal" or a number does not break the table. Money is parsed with a fixed pattern into integer cents. Errors name the missing field, never the text. Every golden dev invoice and every demo invoice, in all three layouts, parses to its scenario values. Only the three layouts `universe/render.py` draws are read; scanned or other layouts are out of scope (TRD section 2).
 
 License check on 2026-12-09 of the new runtime packages: `pdfplumber` (MIT), `pdfminer.six` (MIT), `pypdfium2` (BSD-3-Clause and Apache-2.0; the bundled PDFium and its libraries are BSD, MIT, Apache-2.0, zlib, IJG, ICU and similar permissive licenses, FreeType is used under its FreeType License option, and `libgcc` appears only in Linux musl wheels under the GCC runtime exception), `cryptography` (Apache-2.0 or BSD-3-Clause), `cffi` (MIT-0), `pycparser` (BSD-3-Clause). No copyleft. All are pinned in `requirements.txt`; `pip check` is clean.
+
+### D-031. Fixes from the Phase 3 code review
+A code review of the Phase 3 changes on 2026-12-09 found 7 issues. All were fixed:
+- Quantities, money and dates accept ASCII digits only. Before, `str.isdigit()` let a superscript digit through to `int()`, which raised a `ValueError` instead of `InvoiceParseError`, and `\d` accepted digits of other scripts.
+- An invoice line matches a PO line only when its description is the PO description, alone or followed by a note in parentheses (D-029). Before, any extra words matched, so another item could be billed under a PO line. Whitespace is compared collapsed on both sides.
+- `EarlierInvoice.invoice_date` is `None` for a queued payment entry, which stores no invoice date; the same total there is a duplicate on any date (D-029).
+- The layout-2 vendor name is read as the text after "Tax invoice", not from a fixed x position, so a long name is read whole.
+- Only the last line is dropped as the synthetic-data footer, so notes that quote the footer text are kept.
+- The parser's shortcut comment names its limit: a description word too long for its column fails to parse.
+
+Text injected into a line description now gives `ITEM_NOT_ON_PO` for that line (dev scenario `prompt_injection-03`); the scenario still expects a stop with `SUSPICIOUS_TEXT`, and its code list is a minimum, so the golden file is unchanged.
