@@ -54,6 +54,7 @@ def from_ollama(body: dict[str, Any]) -> ModelReply:
         )
     return ModelReply(
         text=str(message.get("content") or "").strip(),
+        thinking=str(message.get("thinking") or "").strip(),
         tool_calls=calls,
         input_tokens=int(body.get("prompt_eval_count") or 0),
         output_tokens=int(body.get("eval_count") or 0),

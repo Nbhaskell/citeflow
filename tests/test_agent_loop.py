@@ -371,6 +371,9 @@ def test_local_runs_do_not_count_as_spend(db: sqlite3.Connection) -> None:
 # Trace and untrusted data
 
 
+THINKING = "y" * 600 + " Everything matches, so the task can end."
+
+
 def test_every_step_has_reason_tokens_time_and_cost(db: sqlite3.Connection) -> None:
     provider = FakeProvider(
         [
@@ -382,17 +385,20 @@ def test_every_step_has_reason_tokens_time_and_cost(db: sqlite3.Connection) -> N
                 cached_tokens=5,
                 cost_microusd=42,
             ),
-            reply(("finish_task", {"summary": "Done."}), text="All checked.", input_tokens=200),
+            reply(("finish_task", {"summary": "Done."}), thinking=THINKING, input_tokens=200),
         ]
     )
     run_id = run(db, provider)
     rows = steps(db, run_id)
-    assert [(s["kind"], s["reason"]) for s in rows] == [
-        ("model_call", "Read the email first."),
-        ("tool_call", "Read the email first."),
-        ("model_call", "All checked."),
-        ("tool_call", "All checked."),
-    ]
+    assert (
+        [(s["kind"], s["reason"]) for s in rows]
+        == [
+            ("model_call", "Read the email first."),
+            ("tool_call", "Read the email first."),
+            ("model_call", THINKING[-500:]),  # no text: the end of the reasoning
+            ("tool_call", THINKING[-500:]),
+        ]
+    )
     assert all(s["duration_ms"] is not None and s["started_at"] for s in rows)
     r = get_run(db, run_id)
     assert (r["input_tokens"], r["output_tokens"], r["cached_tokens"], r["cost_microusd"]) == (

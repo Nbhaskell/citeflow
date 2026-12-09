@@ -41,6 +41,7 @@ class ModelReply:
     cached_tokens: int = 0
     cost_microusd: int = 0
     raw: Any = None
+    thinking: str = ""  # the model's reasoning, when it sends it apart from the text
     # Set when the call ran (and cost tokens) but its reply cannot be used, such as a refusal.
     failed: str | None = None
 

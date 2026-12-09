@@ -108,7 +108,8 @@ async def drive(
                 log.warning("run %d: model call failed (%s)", run_id, type(error).__name__)
                 _fail(conn, run_id, FailReason.PROVIDER_ERROR)
                 return
-            reason = reply.text[:REASON_CHARS] or None
+            # qwen3 often calls tools with no text; the end of its reasoning says why.
+            reason = reply.text[:REASON_CHARS] or reply.thinking[-REASON_CHARS:] or None
             step_id = add_step(
                 conn,
                 run_id,

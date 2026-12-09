@@ -208,6 +208,7 @@ def test_ollama_request_and_reply() -> None:
         tool_calls=[ToolCall("call_0", "read_invoice", {"attachment_id": "att-0001"})],
         input_tokens=900,
         output_tokens=40,
+        thinking="private",
     )
     assert seen["options"]["num_ctx"] == NUM_CTX and seen["stream"] is False
     assert seen["messages"][0] == {"role": "system", "content": "system"}
