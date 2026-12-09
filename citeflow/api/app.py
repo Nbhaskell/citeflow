@@ -44,6 +44,7 @@ from citeflow.db.repository import (
     close_task,
     decide_approval,
     get_approval,
+    get_run,
     get_task,
     start_run,
 )
@@ -59,6 +60,7 @@ log = logging.getLogger("citeflow.api")
 HOST = "127.0.0.1"
 PORT = 8400
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+RESET = 0  # a claim that no task id can have: the demo reset holds it
 
 
 # Response and request shapes
@@ -315,9 +317,28 @@ class Runner:
 
     def claim(self, task_id: int) -> None:
         with self._lock:
-            if task_id in self.active:
+            if task_id in self.active or RESET in self.active:
                 raise ApiError(409, "run_in_progress", "A run on this task is going on now.")
             self.active.add(task_id)
+
+    def claim_all(self) -> None:
+        """For the demo reset: refused while any run goes on, and no run starts until
+        `release(RESET)`."""
+        with self._lock:
+            if self.active:
+                raise ApiError(409, "run_in_progress", "Wait until no run is going on.")
+            self.active.add(RESET)
+
+    def check_provider(self, conn: sqlite3.Connection, run_id: int) -> None:
+        """A run goes on only with the provider and model it started with (the loop refuses
+        otherwise); refuse before anything changes."""
+        run = get_run(conn, run_id)
+        if (run["provider"], run["model"]) != (self.provider.name, self.provider.model):
+            raise ApiError(
+                409,
+                "provider_changed",
+                "The run started with another provider or model than the API now uses.",
+            )
 
     def release(self, task_id: int) -> None:
         with self._lock:
@@ -509,6 +530,7 @@ def create_app(settings: Settings, provider: ModelProvider | None = None) -> Fas
                 if open_run is None:
                     raise ApiError(409, "illegal_transition", "The task has no open run.")
                 run_id = int(open_run["id"])
+                runner.check_provider(conn, run_id)
             else:
                 p = runner.provider
                 run_id = start_run(conn, task_id, p.name, p.model, PROMPT_VERSION, me["id"])
@@ -531,9 +553,11 @@ def create_app(settings: Settings, provider: ModelProvider | None = None) -> Fas
     ) -> ApprovalOut:
         """Record the decision, apply the action unless rejected, then resume the run in the
         background."""
-        task_id = int(get_approval(conn, approval_id)["task_id"])
+        approval = get_approval(conn, approval_id)
+        task_id = int(approval["task_id"])
         runner.claim(task_id)
         try:
+            runner.check_provider(conn, int(approval["run_id"]))
             decided = decide_approval(
                 conn,
                 approval_id,
@@ -616,9 +640,11 @@ def create_app(settings: Settings, provider: ModelProvider | None = None) -> Fas
     def demo_reset(conn: Conn, me: User) -> ResetDone:
         """Delete all business and work data and load the synthetic demo set again (admin)."""
         require_admin(me)
-        if runner.active:
-            raise ApiError(409, "run_in_progress", "Wait until no run is going on.")
-        tasks = reset_demo(conn)
+        runner.claim_all()
+        try:
+            tasks = reset_demo(conn)
+        finally:
+            runner.release(RESET)
         log.info("demo reset by user %d", me["id"])
         return ResetDone(tasks=tasks)
 

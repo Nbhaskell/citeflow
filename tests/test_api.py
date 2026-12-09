@@ -20,7 +20,7 @@ from citeflow.api import auth
 from citeflow.api.app import HOST, PORT, create_app
 from citeflow.api.auth import hash_password
 from citeflow.config import Settings
-from citeflow.db import connect, migrate
+from citeflow.db import connect, migrate, now
 from citeflow.db.demo import load_demo
 from citeflow.db.repository import create_user, start_run
 from citeflow.export import amount, neutralize
@@ -106,9 +106,7 @@ def test_status_reports_settings_database_and_spend(db_path: Path) -> None:
 
 def test_status_counts_archived_spend_of_today(db_path: Path) -> None:
     conn = connect(db_path)
-    conn.execute(
-        "INSERT INTO spend_archive VALUES (substr(strftime('%Y-%m-%d', 'now'), 1, 10), 12345)"
-    )
+    conn.execute("INSERT INTO spend_archive VALUES (?, 12345)", (now()[:10],))
     conn.execute("INSERT INTO spend_archive VALUES ('2000-01-01', 99)")
     conn.close()
     assert make_client(db_path).get("/api/status").json()["spend_usd_today"] == "0.0123"
@@ -262,8 +260,11 @@ def test_the_rate_limit_window_passes(monkeypatch: pytest.MonkeyPatch) -> None:
     for _ in range(auth.MAX_FAILURES):
         limiter.fail("user:a", "client:x")
     assert limiter.blocked("user:a") and limiter.blocked("client:x")
+    limiter.blocked("user:never-failed")
+    assert len(limiter._failures) == 2  # a check adds no key
     clock[0] += auth.WINDOW_SECONDS
     assert not limiter.blocked("user:a", "client:x")
+    assert limiter._failures == {}  # old failures and their keys are dropped
 
 
 def test_a_change_from_another_site_is_refused(client: TestClient) -> None:
@@ -592,3 +593,40 @@ def test_the_api_migrates_a_new_database_at_start(tmp_path: Path) -> None:
     with make_client(path) as client:
         assert client.get("/api/status").json()["database"] == "ok"
     assert query(path, "SELECT COUNT(*) FROM schema_migrations")[0][0] == 3
+
+
+def test_a_changed_provider_is_refused_before_the_decision(
+    client: TestClient, provider: FakeProvider, db_path: Path
+) -> None:
+    approval = pause_for(client, provider, ("propose_payment_entry", PAYMENT))
+    conn = connect(db_path)
+    conn.execute("UPDATE runs SET provider = 'ollama', model = 'qwen3:8b'")
+    conn.close()
+    response = client.post(f"/api/approvals/{approval}", json={"decision": "approve"})
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "provider_changed"
+    detail = client.get(f"/api/tasks/{TASK}").json()
+    assert detail["status"] == "awaiting_approval"
+    assert detail["approvals"][0]["status"] == "pending"
+    assert detail["running_now"] is False
+
+
+def test_a_changed_provider_is_refused_on_resume(client: TestClient, db_path: Path) -> None:
+    conn = connect(db_path)
+    start_run(conn, TASK, Provider.OLLAMA, "qwen3:8b", "agent-v1")
+    conn.close()
+    response = client.post(f"/api/tasks/{TASK}/run")
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "provider_changed"
+
+
+def test_no_run_starts_during_a_demo_reset(db_path: Path, provider: FakeProvider) -> None:
+    client = make_client(db_path, provider)
+    login(client, "admin1")
+    runner = client.app.state.runner  # type: ignore[attr-defined]
+    runner.claim_all()
+    response = client.post(f"/api/tasks/{TASK}/run")
+    assert response.status_code == 409
+    runner.release(0)
+    runner.claim(TASK)
+    assert client.post("/api/demo/reset").status_code == 409

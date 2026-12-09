@@ -230,3 +230,16 @@ Passwords use `argon2-cffi` 25.1.0 (MIT), as `TRD.md` section 2 names, with its 
 
 ### D-048. Payment entry CSV export
 `POST /api/exports` writes every queued payment entry to one CSV, stores it in `exports`, marks the entries exported in the same transaction and returns the file (201, `text/csv`). With nothing queued it answers 409 `nothing_to_export`; an exported entry is never exported again (the state machine refuses it). `GET /api/exports` lists the history without the content; there is no download route for a past export until the UI needs one. Columns: `entry_id`, `task_id`, `vendor_id`, `vendor_name`, `invoice_number`, `amount` (a decimal string made from cents, for example `1576.70`), `currency` (`USD`), `due_date`. RFC 4180, CRLF line ends, UTF-8 without a byte order mark. Every text cell is neutralized as in citetally: control characters dropped, and a cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return (also after spaces) gets a leading quote, because the invoice number comes from an untrusted invoice. Bank details are not in the file: the payment goes to the vendor's bank details on file in the accounting software.
+
+### D-049. Fixes and accepted limits from the Phase 6 code review
+A code review of the Phase 6 changes on 2026-12-09 found 8 issues. Fixed:
+- A decision or a resume on a run whose provider or model differs from the API's current one is refused with 409 `provider_changed` before anything changes. Before, the decision was applied and the loop then refused to go on, so the task stayed in `running` with nothing driving it.
+- The demo reset claims the runner for its whole length, so no run starts while it deletes and reloads, and it is refused while any run goes on. Before, a run could start between the check and the delete.
+- The login rate limit drops failures older than the window and keys with none left, so a stream of new usernames cannot grow its table without end.
+- A status test used two clocks and could fail at midnight UTC.
+
+Accepted limits:
+- Right after a run pauses, the runner still holds the task's claim for a moment while the tool server closes, so a decision sent in that moment gets 409 `run_in_progress` and changes nothing. The UI retries it.
+- Anyone can lock a known username out for 15 minutes with 5 wrong passwords, and behind one proxy address the per-client limit is shared. This is the usual cost of a per-account limit; it is reviewed again with the deployment.
+- The origin check compares `Origin` with the `Host` header. A reverse proxy that rewrites `Host` (deployment phase) must pass the public host on, or the check must use a configured public origin.
+- Runs are driven as background tasks of the request that started them. In the live check on 2026-12-09 the client closed its connection after the 202 and the run went on to the pause and, after the decision, to the end.

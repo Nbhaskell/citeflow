@@ -9,7 +9,7 @@ import logging
 import sqlite3
 import threading
 import time
-from collections import defaultdict, deque
+from collections import deque
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -42,25 +42,30 @@ class LoginLimiter:
     """
 
     def __init__(self) -> None:
-        self._failures: dict[str, deque[float]] = defaultdict(deque)
+        self._failures: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
 
-    def _recent(self, key: str, at: float) -> deque[float]:
-        failures = self._failures[key]
-        while failures and failures[0] <= at - WINDOW_SECONDS:
-            failures.popleft()
-        return failures
+    def _prune(self, at: float) -> None:
+        """Drop failures older than the window, and keys with none left, so the table holds
+        only recent failures."""
+        for key in list(self._failures):
+            failures = self._failures[key]
+            while failures and failures[0] <= at - WINDOW_SECONDS:
+                failures.popleft()
+            if not failures:
+                del self._failures[key]
 
     def blocked(self, *keys: str) -> bool:
         at = time.monotonic()
         with self._lock:
-            return any(len(self._recent(k, at)) >= MAX_FAILURES for k in keys)
+            self._prune(at)
+            return any(len(self._failures.get(k, ())) >= MAX_FAILURES for k in keys)
 
     def fail(self, *keys: str) -> None:
         at = time.monotonic()
         with self._lock:
             for k in keys:
-                self._recent(k, at).append(at)
+                self._failures.setdefault(k, deque()).append(at)
 
     def clear(self, key: str) -> None:
         with self._lock:
