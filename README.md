@@ -10,7 +10,7 @@ CiteFlow is an accounts-payable agent for a small business. A supplier invoice a
 
 ## Status
 
-Phase 0 (repository and tooling) is done. Phase 1 (synthetic business and golden scenarios) is under review. There is no agent or tool server yet. See `docs/IMPLEMENTATION_PLAN.md`.
+Phase 0 (repository and tooling) and Phase 1 (synthetic business and golden scenarios) are done. Phase 2 (data layer) is under review. There is no agent or tool server yet. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
@@ -79,6 +79,15 @@ Write the invoice PDFs and `.eml` files to the git-ignored `data\universe\` fold
 .venv\Scripts\python.exe -m universe render dev
 .venv\Scripts\python.exe -m universe show dev-clean_match-01
 ```
+
+Create the database (`data\citeflow.db`, git-ignored) and load the 6 labelled demo tasks. Both commands can run again safely:
+
+```powershell
+.venv\Scripts\python.exe -m citeflow.db migrate
+.venv\Scripts\python.exe -m citeflow.db load-demo
+```
+
+Table, column and status names are in `docs/BACKEND_SCHEMA.md`.
 
 Results on this data show that the pipeline works on invented, fairly clean documents. They do not show how it behaves on a real business's messy email.
 

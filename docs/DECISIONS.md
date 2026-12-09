@@ -74,3 +74,17 @@ The demo set is 6 labelled scenarios, one per dev family, never part of the gold
 
 ### D-022. Phase 1 acceptance
 Phase 1 was accepted on 2026-12-08. Generation is deterministic (a second run gives no diff), the counts are dev 42, held-out 21 and demo 6, every file validates against the schema, and the dev and held-out families do not overlap. A sample of rendered dev invoices and emails was read by eye and found correct.
+
+## Phase 2
+
+### D-023. One first migration with every table
+`citeflow/db/migrations/0001_init.sql` creates every table in `BACKEND_SCHEMA.md`, including those first used in later phases (users, exports), so the enum and `CHECK` tests cover the whole schema at once. Later phases add numbered migrations only for changes. Sessions have no table because they live in signed cookies (TRD section 10); spend has no table because it is the sum of `steps.cost_microusd`. Every table is `STRICT`, so a float cannot be stored in an integer money column. Cost is integer micro-dollars. Invoice PDFs are stored as `BLOB`s in `attachments`, so no untrusted file name builds a path. The connection, transaction and migration code follows `citetally`'s `db.py`.
+
+### D-024. Task state machine
+The TRD lists task statuses but not the transitions; the transitions in `BACKEND_SCHEMA.md` section 4 were chosen on 2026-12-08. A failed task can run again as a new run, or be closed. A stopped task can only be closed: the stop reason is handled outside the agent. `done` and `closed` are final. Because a write tool moves the task to `awaiting_approval`, a run has at most one pending approval at a time. Every status change writes a `task_events` row.
+
+### D-025. Approvals are the only way to create drafts and payment entries
+`repository.request_approval` is what a write tool calls: it records the proposal and pauses the task, and changes nothing else. `repository.decide_approval` applies the proposal (approved), the edited proposal (edited) or nothing (rejected, reason required), then resumes the task, all in one transaction. Proposals are validated with strict Pydantic models, so an amount sent as a float or a string is refused, not rounded. `payment_entries` is unique on vendor and invoice number, so one invoice is never queued twice. `record_export` refuses an entry that is already exported.
+
+### D-026. Demo loader and log test
+`python -m citeflow.db load-demo` migrates, then loads `universe/demo.json`: vendors, purchase orders, past invoices, the email, the rendered PDF and a `new` task per scenario. Emails already loaded are skipped, so it can run again. The evaluation will use the same `load_base` and `load_scenario` functions. The repository logs ids and statuses only; `tests/test_logs.py` runs canary names, text and amounts through every logging path and searches all log records and console output for them.
