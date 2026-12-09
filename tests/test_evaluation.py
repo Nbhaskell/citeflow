@@ -1,13 +1,15 @@
 """The evaluation scorer: plain code, so it has unit tests. Model behavior is measured by the
 evaluation itself, not here."""
 
+import json
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from evaluation import score
-from evaluation.run import GOLDEN, _codes
+from evaluation.run import GOLDEN, _codes, _drop_torn_line, _spend_by_day, read_records
 from universe.schema import Scenario, load_golden
 
 DEV = {s.id: s for s in load_golden(GOLDEN / "dev.json").scenarios}
@@ -162,3 +164,67 @@ def test_replace_blocks_fills_an_empty_block() -> None:
 @pytest.mark.skipif(not score.MANIFEST.exists(), reason="no evaluation report yet")
 def test_report_and_readme_match_the_run_files() -> None:
     assert score.main(["--check"]) == 0
+
+
+def test_incomplete_pass_is_left_out_of_the_spread() -> None:
+    other = DEV["dev-clean_match-02"]
+    full = [
+        score.score_record(rec(CLEAN_TOOLS, proposals=[payment()]), CLEAN),
+        score.score_record(rec(["read_email"]), other),
+    ]
+    partial = [score.score_record(rec(["read_email"]) | {"repeat": 1}, CLEAN)]
+    assert score.pass_rates(full + partial) == [0.5]
+
+
+def test_compare_without_common_scenarios_and_t_beyond_table() -> None:
+    a = [score.score_record(rec(["read_email"]), CLEAN)]
+    b = [score.score_record(rec(["read_email"]), DEV["dev-clean_match-02"])]
+    assert score.compare(a, b)["verdict"] == "not shown"
+    assert score.t_interval([0.0, 1.0] * 6) is not None
+
+
+def _run_file(tmp_path: Path, golden_sha: str, *lines: dict[str, Any]) -> Path:
+    head = {
+        "kind": "header",
+        "split": "dev",
+        "provider": "anthropic",
+        "model": "m",
+        "started_at": "2026-12-09T00:00:00+00:00",
+        "golden": {"name": "g", "version": 1, "sha256": golden_sha},
+    }
+    path = tmp_path / "dev-run.jsonl"
+    path.write_text("".join(json.dumps(x) + "\n" for x in (head, *lines)), encoding="utf-8")
+    return path
+
+
+def test_scorer_refuses_another_golden_version(tmp_path: Path) -> None:
+    path = _run_file(
+        tmp_path, "0" * 64, rec(["read_email"]) | {"kind": "result", "scenario": CLEAN.id}
+    )
+    with pytest.raises(SystemExit, match="another version"):
+        score.load_run(path)
+
+
+def test_spend_ledger_skips_records_without_cost(tmp_path: Path) -> None:
+    _run_file(
+        tmp_path,
+        "0" * 64,
+        {"kind": "result", "scenario": CLEAN.id, "repeat": 0, "error": "X"},
+        {"kind": "resume", "commit": "c", "dirty": False},
+        {
+            "kind": "result",
+            "scenario": CLEAN.id,
+            "repeat": 1,
+            "cost_microusd": 7,
+            "started_at": "2026-12-10T01:00:00+00:00",
+        },
+    )
+    assert _spend_by_day(tmp_path, tmp_path / "missing.db") == {"2026-12-09": 0, "2026-12-10": 7}
+
+
+def test_torn_last_line_is_dropped(tmp_path: Path) -> None:
+    path = _run_file(tmp_path, "0" * 64)
+    with path.open("a", encoding="utf-8") as f:
+        f.write('{"kind": "res')
+    _drop_torn_line(path)
+    assert [r["kind"] for r in read_records(path)] == ["header"]

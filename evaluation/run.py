@@ -93,6 +93,20 @@ def read_records(path: Path) -> Iterator[dict[str, Any]]:
                 yield json.loads(line)
 
 
+def results(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The scenario records of a run file, without its header and resume lines."""
+    return [r for r in rows if r.get("kind") == "result"]
+
+
+def _drop_torn_line(path: Path) -> None:
+    """Remove a last line that a crash cut off in the middle, so the file can be resumed."""
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    try:
+        json.loads(lines[-1])
+    except json.JSONDecodeError:
+        path.write_text("".join(lines[:-1]), encoding="utf-8")
+
+
 def _codes(value: Any) -> Iterator[str]:
     """Every `code` value in a tool result: the check codes computed in code."""
     if isinstance(value, dict):
@@ -161,9 +175,9 @@ def _spend_by_day(runs_dir: Path, app_db: Path) -> dict[str, int]:
         rows = list(read_records(path))
         if not rows or rows[0].get("provider") != Provider.ANTHROPIC:
             continue
-        for r in rows[1:]:
+        for r in results(rows):
             day = r.get("started_at", rows[0]["started_at"])[:10]
-            days[day] = days.get(day, 0) + r["cost_microusd"]
+            days[day] = days.get(day, 0) + r.get("cost_microusd", 0)
     if app_db.exists():
         app = sqlite3.connect(f"file:{app_db.as_posix()}?mode=ro", uri=True)
         try:
@@ -255,11 +269,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.resume:
         out = args.resume.resolve()
+        _drop_torn_line(out)
         head = next(read_records(out))
         if (head["provider"], head["model"]) != (provider.name, provider.model):
             raise SystemExit("The resumed file was made with another provider or model.")
         split, repeats, only = head["split"], head["repeats"], head.get("only")
-        done = {(r["scenario"], r["repeat"]) for r in list(read_records(out))[1:]}
+        done = {(r["scenario"], r["repeat"]) for r in results(list(read_records(out)))}
+        resumed = {"kind": "resume", "at": datetime.now(UTC).isoformat(timespec="seconds")}
+        with out.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(resumed | git_state()) + "\n")
     else:
         split, repeats, only = args.split, args.repeats, args.scenario
         if split == "heldout":

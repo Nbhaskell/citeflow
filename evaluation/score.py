@@ -10,6 +10,7 @@ listed in eval/reports/runs.json.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import random
@@ -22,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from evaluation.run import GOLDEN, ROOT, read_records
+from evaluation.run import GOLDEN, ROOT, read_records, results
 from universe.schema import Scenario, load_golden
 
 REPORTS = ROOT / "eval" / "reports"
@@ -154,6 +155,7 @@ class RunFile:
     path: Path
     head: dict[str, Any]
     scores: list[Score]
+    resumes: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def name(self) -> str:
@@ -163,25 +165,37 @@ class RunFile:
 def load_run(path: Path) -> RunFile:
     rows = list(read_records(path))
     head = rows[0]
-    if len(rows) < 2:
+    recs = results(rows)
+    if not recs:
         raise SystemExit(f"{path.name} has no results yet.")
-    golden = load_golden(GOLDEN / f"{head['split']}.json")
-    scenarios = {s.id: s for s in golden.scenarios}
-    return RunFile(path, head, [score_record(r, scenarios[r["scenario"]]) for r in rows[1:]])
+    golden_path = GOLDEN / f"{head['split']}.json"
+    if hashlib.sha256(golden_path.read_bytes()).hexdigest() != head["golden"]["sha256"]:
+        raise SystemExit(f"{path.name} was run on another version of {golden_path.name}.")
+    scenarios = {s.id: s for s in load_golden(golden_path).scenarios}
+    resumes = [r for r in rows if r.get("kind") == "resume"]
+    return RunFile(path, head, [score_record(r, scenarios[r["scenario"]]) for r in recs], resumes)
 
 
 def t_interval(values: list[float]) -> float | None:
     """Half-width of the 95% t-interval of the mean; None with fewer than two values."""
     if len(values) < 2:
         return None
-    return T95[len(values) - 1] * statistics.stdev(values) / math.sqrt(len(values))
+    return _t95(len(values) - 1) * statistics.stdev(values) / math.sqrt(len(values))
+
+
+def _t95(df: int) -> float:
+    return T95.get(df, 1.96)  # past the table the normal value is close enough
 
 
 def pass_rates(scores: list[Score]) -> list[float]:
+    """Success per pass, over the passes that ran every scenario of the file; all passes when
+    none is complete."""
     by_pass: dict[int, list[bool]] = defaultdict(list)
     for s in scores:
         by_pass[s.repeat].append(s.success)
-    return [sum(v) / len(v) for _, v in sorted(by_pass.items())]
+    size = len({s.scenario for s in scores})
+    complete = [v for _, v in sorted(by_pass.items()) if len(v) == size]
+    return [sum(v) / len(v) for v in complete or [v for _, v in sorted(by_pass.items())]]
 
 
 def scenario_rates(scores: list[Score]) -> dict[str, float]:
@@ -199,9 +213,11 @@ def compare(a: list[Score], b: list[Score]) -> dict[str, Any]:
     half = None
     if len(pa) > 1 and len(pb) > 1:
         se = math.sqrt(statistics.variance(pa) / len(pa) + statistics.variance(pb) / len(pb))
-        half = T95[min(len(pa), len(pb)) - 1] * se
+        half = _t95(min(len(pa), len(pb)) - 1) * se
     ra, rb = scenario_rates(a), scenario_rates(b)
     common = sorted(ra.keys() & rb.keys())
+    if not common:
+        return {"diff": diff, "half": half, "low": None, "high": None, "verdict": "not shown"}
     rng = random.Random(0)
     boots = sorted(
         statistics.mean(ra[k] - rb[k] for k in (rng.choice(common) for _ in common))
@@ -292,7 +308,10 @@ def render_details(runs: list[RunFile]) -> str:
                     r.name,
                     r.head["split"],
                     r.head["prompt_version"],
-                    r.head["commit"][:7] + (" (dirty)" if r.head["dirty"] else ""),
+                    ", resumed at ".join(
+                        x["commit"][:7] + (" (dirty)" if x["dirty"] else "")
+                        for x in [r.head, *r.resumes]
+                    ),
                     f"{r.head['golden']['name']} v{r.head['golden']['version']}"
                     f" `{r.head['golden']['sha256'][:12]}`",
                     "{max_steps} steps, {max_tokens} tokens, {max_seconds} s".format(
@@ -379,7 +398,7 @@ def render_details(runs: list[RunFile]) -> str:
                     a.head["split"],
                     f"{c['diff']:+.2f}",
                     "n/a" if c["half"] is None else f"± {_f(c['half'])}",
-                    f"{c['low']:+.2f} to {c['high']:+.2f}",
+                    "n/a" if c["low"] is None else f"{c['low']:+.2f} to {c['high']:+.2f}",
                     c["verdict"],
                 ]
             )
