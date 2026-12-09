@@ -41,6 +41,12 @@ class Settings(BaseSettings):
     max_steps: int = Field(default=20, ge=1, validation_alias="CITEFLOW_MAX_STEPS")
     max_tokens: int = Field(default=300_000, ge=1, validation_alias="CITEFLOW_MAX_TOKENS")
     max_seconds: int = Field(default=900, ge=1, validation_alias="CITEFLOW_MAX_SECONDS")
+    # Signs the session cookie. Without it (local only) a random key is made at each start, so
+    # sessions end when the API restarts.
+    session_secret: SecretStr | None = Field(
+        default=None, min_length=32, validation_alias="CITEFLOW_SESSION_SECRET"
+    )
+    deployed: bool = Field(default=False, validation_alias="CITEFLOW_DEPLOYED")
 
     @field_validator("ollama_url")
     @classmethod
@@ -57,6 +63,8 @@ class Settings(BaseSettings):
                 "The hosted model sends email and invoice text to a third party and is off "
                 "by default."
             )
+        if self.deployed and self.session_secret is None:
+            raise ValueError("CITEFLOW_DEPLOYED=true needs CITEFLOW_SESSION_SECRET.")
         if self.provider == "anthropic" and not self.anthropic_model:
             raise ValueError("CITEFLOW_PROVIDER=anthropic needs CITEFLOW_ANTHROPIC_MODEL.")
         return self

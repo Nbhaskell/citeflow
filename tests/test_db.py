@@ -154,3 +154,23 @@ def test_timestamps_are_iso_utc_and_strictly_increasing() -> None:
     assert stamps == sorted(set(stamps))
     assert all(s.endswith("Z") and len(s) == 24 for s in stamps)
 
+
+def test_cli_adds_a_user_with_an_argon2_hash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    db = tmp_path / "citeflow.db"
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CITEFLOW_DB_PATH", str(db))
+    monkeypatch.setattr("getpass.getpass", lambda prompt: "a-long-test-password")
+    assert main(["add-user", "rev1", "--role", "admin"]) == 0
+    assert "Added user 1 (admin)" in capsys.readouterr().out
+    c = connect(db)
+    row = c.execute("SELECT * FROM users").fetchone()
+    c.close()
+    assert row["username"] == "rev1" and row["role"] == "admin"
+    assert row["password_hash"].startswith("$argon2id$")
+    with pytest.raises(SystemExit):
+        main(["add-user"])
+    monkeypatch.setattr("getpass.getpass", lambda prompt: "short")
+    with pytest.raises(SystemExit):
+        main(["add-user", "rev2"])

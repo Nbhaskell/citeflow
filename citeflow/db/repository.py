@@ -27,6 +27,7 @@ from citeflow.models import (
     StopReason,
     TaskStatus,
     ToolName,
+    UserRole,
 )
 
 log = logging.getLogger("citeflow.db")
@@ -450,3 +451,25 @@ def record_export(
     assert export_id is not None
     log.info("export %d: %d entries", export_id, len(entry_ids))
     return export_id
+
+
+# Users
+
+
+def create_user(conn: sqlite3.Connection, username: str, password_hash: str, role: UserRole) -> int:
+    with transaction(conn):
+        user_id = conn.execute(
+            "INSERT INTO users (username, password_hash, role, created_at) VALUES (?, ?, ?, ?)",
+            (username, password_hash, role, now()),
+        ).lastrowid
+    assert user_id is not None
+    log.info("user %d created", user_id)
+    return user_id
+
+
+def find_user(conn: sqlite3.Connection, username: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()  # type: ignore[no-any-return]
+
+
+def get_user(conn: sqlite3.Connection, user_id: int) -> sqlite3.Row:
+    return _one(conn, "SELECT * FROM users WHERE id = ?", user_id)
