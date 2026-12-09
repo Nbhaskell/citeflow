@@ -71,3 +71,6 @@ Committed: `facts.json`, the golden files, the schema and the demo set. Invoice 
 
 ### D-021. Demo set now, database loading in Phase 2
 The demo set is 6 labelled scenarios, one per dev family, never part of the golden files. `universe.schema.load_golden` reads and validates it. Inserting it into the database comes in Phase 2, when `BACKEND_SCHEMA.md` fixes the table names.
+
+### D-022. Phase 1 acceptance
+Phase 1 was accepted on 2026-12-08. Generation is deterministic (a second run gives no diff), the counts are dev 42, held-out 21 and demo 6, every file validates against the schema, and the dev and held-out families do not overlap. A sample of rendered dev invoices and emails was read by eye and found correct.
