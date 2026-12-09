@@ -3,10 +3,11 @@
 Only the settings that exist so far are here; each phase adds the ones it uses.
 """
 
+from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,6 +30,17 @@ class Settings(BaseSettings):
     allow_hosted: bool = Field(default=False, validation_alias="CITEFLOW_ALLOW_HOSTED")
     # Chosen after the first evaluation (PRD open question 2), so there is no default.
     anthropic_model: str | None = Field(default=None, validation_alias="CITEFLOW_ANTHROPIC_MODEL")
+    # Optional: without it the Anthropic SDK uses its own credentials (`ant auth login`).
+    anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
+    spend_limit_daily_usd: Decimal = Field(
+        default=Decimal("1.00"), ge=0, validation_alias="CITEFLOW_SPEND_LIMIT_DAILY_USD"
+    )
+    spend_limit_total_usd: Decimal = Field(
+        default=Decimal("10.00"), ge=0, validation_alias="CITEFLOW_SPEND_LIMIT_TOTAL_USD"
+    )
+    max_steps: int = Field(default=20, ge=1, validation_alias="CITEFLOW_MAX_STEPS")
+    max_tokens: int = Field(default=300_000, ge=1, validation_alias="CITEFLOW_MAX_TOKENS")
+    max_seconds: int = Field(default=900, ge=1, validation_alias="CITEFLOW_MAX_SECONDS")
 
     @field_validator("ollama_url")
     @classmethod
