@@ -239,6 +239,18 @@ def add_step(
     return step_id
 
 
+def set_step_result(conn: sqlite3.Connection, step_id: int, result: Any) -> None:
+    """Store the result of a write or end tool, whose step is recorded before its effect (the
+    approval needs the step id; an ended run takes no new step). A result is set once."""
+    with transaction(conn):
+        changed = conn.execute(
+            "UPDATE steps SET result_json = ? WHERE id = ? AND result_json IS NULL",
+            (json.dumps(result), step_id),
+        ).rowcount
+    if changed != 1:
+        raise sm.IllegalTransition(f"Step {step_id} already has a result.")
+
+
 _END: dict[RunOutcome, TaskStatus] = {
     RunOutcome.DONE: TaskStatus.DONE,
     RunOutcome.STOPPED: TaskStatus.STOPPED,

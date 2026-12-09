@@ -336,3 +336,13 @@ def test_loaded_emails_use_the_schema_time_format(conn: sqlite3.Connection) -> N
     load_demo(conn)
     times = [r[0] for r in conn.execute("SELECT received_at FROM emails")]
     assert times and all(t.endswith("Z") and len(t) == 24 for t in times)
+
+
+def test_a_step_result_is_set_once(conn: sqlite3.Connection) -> None:
+    load_demo(conn)
+    task_id = conn.execute("SELECT id FROM tasks LIMIT 1").fetchone()[0]
+    run_id = repo.start_run(conn, task_id, Provider.FAKE, None, "test")
+    step_id = repo.add_step(conn, run_id, StepKind.TOOL_CALL, tool_name=ToolName.FINISH_TASK)
+    repo.set_step_result(conn, step_id, {"status": "done"})
+    with pytest.raises(IllegalTransition):
+        repo.set_step_result(conn, step_id, {"status": "other"})
