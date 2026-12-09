@@ -23,8 +23,15 @@ from mcp_types import CallToolResult
 
 from citeflow.db import connect, migrate
 from citeflow.db.demo import load_demo
-from citeflow.db.repository import create_task, decide_approval, get_task, start_run
-from citeflow.models import ApprovalStatus, Provider, TaskStatus, ToolName
+from citeflow.db.repository import create_task, decide_approval, end_run, get_task, start_run
+from citeflow.models import (
+    ApprovalStatus,
+    FailReason,
+    Provider,
+    RunOutcome,
+    TaskStatus,
+    ToolName,
+)
 from citeflow.tools.server import create_server
 
 # Tables a tool call may change: the trace and the approval queue. Everything else is data.
@@ -255,10 +262,8 @@ def test_no_write_tool_changes_data_without_an_approval(db: sqlite3.Connection) 
         assert (approval["kind"], approval["status"]) == (tool, "pending")
         assert json.loads(approval["proposed_json"]) == args
         step = db.execute("SELECT result_json FROM steps WHERE id = ?", (approval["step_id"],))
-        assert json.loads(step.fetchone()[0]) == {
-            "approval_id": approval["id"],
-            "status": "pending",
-        }
+        assert json.loads(step.fetchone()[0]) == ok(result)
+        assert ok(result)["approval_id"] == approval["id"]
         assert get_task(db, approval["task_id"])["status"] == TaskStatus.AWAITING_APPROVAL
     assert db.execute("SELECT COUNT(*) FROM reply_drafts").fetchone()[0] == 0
     assert db.execute("SELECT COUNT(*) FROM payment_entries").fetchone()[0] == 0
@@ -322,26 +327,95 @@ def test_a_payment_already_queued_is_refused(db: sqlite3.Connection) -> None:
     assert "already queued" in error(second)
 
 
-def test_a_queued_payment_with_the_same_total_is_a_duplicate(db: sqlite3.Connection) -> None:
-    """D-033: a queued entry has no invoice date, so the same total matches on any day."""
-    attachment, vendor = clean_ids(db)
-    run_id = run_on(db, CLEAN)
-    (invoice,) = call(db, run_id, ("read_invoice", {"attachment_id": attachment}))
-    total = ok(invoice)["fields"]["total_cents"]
-    payment = {
-        "vendor_id": vendor,
-        "invoice_number": "OTHER-1",
-        "amount_cents": total,
-        "due_date": "2027-06-30",
-    }
-    (proposed,) = call(db, run_id, ("propose_payment_entry", payment))
+def queue_payment(db: sqlite3.Connection, email_id: str, payment: dict[str, Any]) -> None:
+    (proposed,) = call(db, run_on(db, email_id), ("propose_payment_entry", payment))
     decide_approval(db, ok(proposed)["approval_id"], ApprovalStatus.APPROVED)
+
+
+def test_a_queued_payment_with_the_same_total_is_a_duplicate(db: sqlite3.Connection) -> None:
+    """D-029: a queued entry of another task has no invoice date, so the same total matches on
+    any day."""
+    attachment, vendor = clean_ids(db)
+    (invoice,) = call(db, run_on(db, CLEAN), ("read_invoice", {"attachment_id": attachment}))
+    total = ok(invoice)["fields"]["total_cents"]
+    payment = {"vendor_id": vendor, "invoice_number": "OTHER-1", "amount_cents": total,
+               "due_date": "2027-06-30"}  # fmt: skip
+    queue_payment(db, "msg-0002", payment)
     (check,) = call(
-        db, run_id, ("check_invoice", {"attachment_id": attachment, "vendor_id": vendor})
+        db,
+        db.execute("SELECT id FROM runs WHERE task_id = ?", (task_of(db, CLEAN),)).fetchone()[0],
+        ("check_invoice", {"attachment_id": attachment, "vendor_id": vendor}),
     )
     assert ok(check)["findings"] == [
         {"code": "DUPLICATE_SUSPECT", "line": None, "found": "OTHER-1", "expected": None}
     ]
+
+
+def test_a_retried_run_does_not_find_its_own_payment(db: sqlite3.Connection) -> None:
+    """D-034: entries of the same task are left out of the duplicate check."""
+    attachment, vendor = clean_ids(db)
+    run_id = run_on(db, CLEAN)
+    (invoice,) = call(db, run_id, ("read_invoice", {"attachment_id": attachment}))
+    fields = ok(invoice)["fields"]
+    payment = {"vendor_id": vendor, "invoice_number": fields["number"],
+               "amount_cents": fields["total_cents"], "due_date": fields["due_date"]}  # fmt: skip
+    (proposed,) = call(db, run_id, ("propose_payment_entry", payment))
+    decide_approval(db, ok(proposed)["approval_id"], ApprovalStatus.APPROVED)
+    end_run(db, run_id, RunOutcome.FAILED, fail_reason=FailReason.TIME_LIMIT)
+    retry = start_run(db, task_of(db, CLEAN), Provider.FAKE, None, "test")
+    (check,) = call(
+        db, retry, ("check_invoice", {"attachment_id": attachment, "vendor_id": vendor})
+    )
+    assert ok(check)["findings"] == []
+
+
+def test_checks_refuse_a_vendor_or_po_that_is_not_the_invoices(db: sqlite3.Connection) -> None:
+    attachment, _ = clean_ids(db)
+    wrong_po, wrong_vendor = call(
+        db,
+        run_on(db, CLEAN),
+        ("compare_invoice_to_po", {"attachment_id": attachment, "po_number": "PO-3100"}),
+        ("check_invoice", {"attachment_id": attachment, "vendor_id": "V01"}),
+    )
+    assert "another purchase order" in error(wrong_po)
+    assert "not from this vendor" in error(wrong_vendor)
+
+
+def test_a_payment_proposal_lists_where_it_differs_from_the_invoice(
+    db: sqlite3.Connection,
+) -> None:
+    attachment, vendor = clean_ids(db)
+    run_id = run_on(db, CLEAN)
+    (invoice,) = call(db, run_id, ("read_invoice", {"attachment_id": attachment}))
+    fields = ok(invoice)["fields"]
+    same = {"vendor_id": vendor, "invoice_number": fields["number"],
+            "amount_cents": fields["total_cents"], "due_date": fields["due_date"]}  # fmt: skip
+    (matching,) = call(db, run_id, ("propose_payment_entry", same))
+    assert ok(matching)["differences"] == []
+    decide_approval(db, ok(matching)["approval_id"], ApprovalStatus.REJECTED, reason="test")
+    wrong = same | {"invoice_number": "OTHER-2", "amount_cents": fields["total_cents"] * 10}
+    (differing,) = call(db, run_id, ("propose_payment_entry", wrong))
+    assert ok(differing)["differences"] == [
+        "invoice_number is not the number on the invoice",
+        "amount_cents is not the invoice total",
+    ]
+
+
+def test_a_crash_in_a_tool_is_a_generic_error_on_its_step(
+    db: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import citeflow.tools.server as server
+
+    def boom(_: bytes) -> None:
+        raise RuntimeError("CNRY-CRASH")
+
+    monkeypatch.setattr(server, "parse_invoice", boom)
+    attachment, _ = clean_ids(db)
+    run_id = run_on(db, CLEAN)
+    (result,) = call(db, run_id, ("read_invoice", {"attachment_id": attachment}))
+    assert "CNRY-CRASH" not in error(result)
+    step = db.execute("SELECT error FROM steps WHERE run_id = ?", (run_id,)).fetchone()
+    assert step["error"] == "Unexpected error in the tool."
 
 
 # End tools

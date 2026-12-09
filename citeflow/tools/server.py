@@ -49,6 +49,9 @@ from citeflow.statemachine import IllegalTransition
 # Errors whose messages are written by CiteFlow and quote no untrusted text.
 _EXPECTED = (NotFound, InvalidProposal, InvoiceParseError, IllegalTransition, ToolError)
 
+# Stored on the step of a call that crashed; the exception text stays out of the trace.
+_UNEXPECTED = "Unexpected error in the tool."
+
 Text = Annotated[str, Field(min_length=1, max_length=200)]
 LongText = Annotated[str, Field(min_length=1, max_length=20_000)]
 Cents = Annotated[int, Field(strict=True, gt=0)]
@@ -112,6 +115,10 @@ def _invoice(conn: sqlite3.Connection, attachment_id: str) -> tuple[ParsedInvoic
     return parse_invoice(row["content"]), row
 
 
+def _domain(address: str) -> str:
+    return address.rpartition("@")[2].strip().casefold()
+
+
 def _findings(findings: list[Finding]) -> dict[str, Any]:
     return {
         "findings": [
@@ -123,7 +130,7 @@ def _findings(findings: list[Finding]) -> dict[str, Any]:
 
 def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
     """The tool server for one run. The run must exist."""
-    get_run(conn, run_id)
+    task_id: int = get_run(conn, run_id)["task_id"]
     server = MCPServer("citeflow")
 
     def call(
@@ -137,6 +144,9 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
         except _EXPECTED as error:
             _record(tool, arguments, started, error=str(error))
             raise ToolError(str(error)) from None
+        except Exception:
+            _record(tool, arguments, started, error=_UNEXPECTED)
+            raise
         _record(tool, arguments, started, result=result)
         return result
 
@@ -179,6 +189,30 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
                 raise
             _record(tool, arguments, started, error=str(error))
             raise ToolError(str(error)) from None
+        except Exception:
+            _record(tool, arguments, started, error=_UNEXPECTED)
+            raise
+
+    def _against_invoice(invoice_number: str, amount_cents: int) -> list[str]:
+        """Where a payment proposal differs from the invoice of this run's task, for the person
+        who approves it. Empty when they agree or the invoice cannot be read."""
+        rows = conn.execute(
+            "SELECT a.content FROM attachments a JOIN tasks t ON t.email_id = a.email_id"
+            " WHERE t.id = ? ORDER BY a.id",
+            (task_id,),
+        ).fetchall()
+        if len(rows) != 1:
+            return []
+        try:
+            inv = parse_invoice(rows[0]["content"])
+        except InvoiceParseError:
+            return []
+        differences = []
+        if invoice_number != inv.number:
+            differences.append("invoice_number is not the number on the invoice")
+        if amount_cents != inv.total_cents:
+            differences.append("amount_cents is not the invoice total")
+        return differences
 
     # Read tools
 
@@ -350,6 +384,8 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
         def run() -> dict[str, Any]:
             inv, _ = _invoice(conn, attachment_id)
             po = _row(conn, "SELECT * FROM purchase_orders WHERE number = ?", po_number, "PO")
+            if inv.po_number is not None and inv.po_number != po["number"]:
+                raise ToolError("The invoice names another purchase order.")
             lines = conn.execute(
                 "SELECT description, qty, unit_price_cents FROM po_lines WHERE po_number = ?"
                 " ORDER BY line_no",
@@ -379,6 +415,8 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
         def run() -> dict[str, Any]:
             inv, row = _invoice(conn, attachment_id)
             v = _row(conn, "SELECT * FROM vendors WHERE id = ?", vendor_id, "vendor")
+            if _domain(inv.vendor_email) != _domain(v["email"]):
+                raise ToolError("The invoice is not from this vendor: the email domains differ.")
             earlier = [
                 EarlierInvoice(
                     r["invoice_number"], date.fromisoformat(r["invoice_date"]), r["total_cents"]
@@ -391,11 +429,12 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
             ]
             for r in conn.execute(
                 "SELECT invoice_number, amount_cents, status, created_at FROM payment_entries"
-                " WHERE vendor_id = ?",
-                (vendor_id,),
+                " WHERE vendor_id = ? AND task_id <> ?",
+                (vendor_id, task_id),
             ):
                 # A queued entry is not paid yet: no date, so the same total matches on any day.
-                # An exported entry counts from the day it was queued (D-033).
+                # An exported entry counts from the day it was queued. Entries of this task are
+                # left out, so a retried run does not find its own payment (D-034).
                 on = (
                     None
                     if r["status"] == PaymentStatus.QUEUED
@@ -448,7 +487,11 @@ def create_server(conn: sqlite3.Connection, run_id: int) -> MCPServer:
             approval_id = request_approval(
                 conn, step_id, ApprovalKind.PROPOSE_PAYMENT_ENTRY, proposal
             )
-            return {"approval_id": approval_id, "status": "pending"}
+            return {
+                "approval_id": approval_id,
+                "status": "pending",
+                "differences": _against_invoice(invoice_number, amount_cents),
+            }
 
         return act(ToolName.PROPOSE_PAYMENT_ENTRY, proposal, run)
 

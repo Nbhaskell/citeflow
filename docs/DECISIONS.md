@@ -149,3 +149,10 @@ The tool server uses the MCP Python SDK `mcp` 2.3.0 (MIT). Version 2 renamed `Fa
 - **Matching.** `find_vendor` matches a name or alias, or an email domain, with case and outer spaces ignored. `find_purchase_order` takes a PO number, or a vendor id for its open POs.
 - **Duplicates.** `check_invoice` compares with the vendor's past invoices and payment entries (`BACKEND_SCHEMA.md` section 5). A queued entry has no date (D-029). An exported entry counts from the day it was queued, so a monthly repeat order is not flagged once the earlier one has left as a CSV.
 - **No sending.** `tests/test_no_send.py` checks that the package imports no mail-sending or payment library and that none is a dependency (TRD section 10).
+
+### D-035. Fixes from the Phase 4 code review
+A code review of the Phase 4 changes on 2026-12-09 found 4 issues. All were fixed:
+- `check_invoice` refuses a vendor whose email domain is not the invoice's, and `compare_invoice_to_po` refuses a PO other than the one the invoice names. Before, a mistaken or manipulated model could check an invoice against another vendor's bank record and get no `BANK_DETAILS_CHANGED`. An invoice with no PO number can still be compared with a PO the model found.
+- A tool that crashes stores the generic error "Unexpected error in the tool." on its step, and the exception text stays out of the trace. Calls that the SDK refuses for their arguments never reach the tool; the Phase 5 loop validates arguments itself and records them (TRD section 4).
+- The duplicate check leaves out payment entries of the same task, so a run that retries after its first run queued the payment does not flag the invoice as its own duplicate.
+- `propose_payment_entry` returns `differences`: where the proposed invoice number or amount is not the one on the task's invoice. It is stored on the step for the approval screen; the proposal is not refused, because a person decides.
