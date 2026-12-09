@@ -97,3 +97,6 @@ A code review of the Phase 2 changes on 2026-12-09 found 8 issues. All were fixe
 - Migration `0002_reject_reason.sql` adds triggers, because the `CHECK` on `approvals.reason` in 0001 let a NULL reason pass (SQLite accepts a `CHECK` that evaluates to NULL). A new migration was used instead of an edit, because 0001 was already applied and pushed.
 - The demo loader refuses an email whose id is already loaded with other content, and stores `received_at` in the schema's UTC format.
 - The command-line test no longer reads a local `.env` file.
+
+### D-028. Phase 2 acceptance
+Phase 2 was accepted on 2026-12-09. Migrations apply to an empty database and a second run changes nothing; an existing version 1 database upgrades to version 2. The state machine tests pass, and all 225 tests pass. A code review of the phase found 8 issues, all fixed before acceptance (D-027).

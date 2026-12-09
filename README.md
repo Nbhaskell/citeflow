@@ -10,7 +10,7 @@ CiteFlow is an accounts-payable agent for a small business. A supplier invoice a
 
 ## Status
 
-Phase 0 (repository and tooling) and Phase 1 (synthetic business and golden scenarios) are done. Phase 2 (data layer) is under review. There is no agent or tool server yet. See `docs/IMPLEMENTATION_PLAN.md`.
+Phases 0 to 2 (repository and tooling, synthetic business and golden scenarios, data layer) are done. There is no agent or tool server yet. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
