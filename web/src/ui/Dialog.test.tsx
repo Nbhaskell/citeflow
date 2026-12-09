@@ -133,3 +133,35 @@ describe("ReasonDialog", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 });
+
+describe("ReasonDialog focus", () => {
+  it("starts in the reason field and gives focus back to the button that opened it", () => {
+    function Page() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Reject…
+          </button>
+          {open && (
+            <ReasonDialog
+              title="Why"
+              label="Reason"
+              minLength={3}
+              confirmLabel="Reject"
+              onConfirm={() => setOpen(false)}
+              onCancel={() => setOpen(false)}
+            />
+          )}
+        </>
+      );
+    }
+    render(<Page />);
+    const opener = screen.getByRole("button", { name: "Reject…" });
+    opener.focus();
+    fireEvent.click(opener);
+    expect(screen.getByLabelText("Reason")).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(opener).toHaveFocus();
+  });
+});

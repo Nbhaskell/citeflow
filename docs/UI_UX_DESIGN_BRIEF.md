@@ -19,7 +19,7 @@ Design goals:
 Username and password, one primary button "Log in". A wrong name or password shows one message for both ("The username or password is wrong."). After too many failures the message from the API is shown ("Too many failed logins. Try again later."). The status line under the form says whether the API is reachable. No sign-up: logins are added with `python -m citeflow.db add-user`.
 
 ### 2.2 Task queue (home)
-- **Filter toggles** by status with counts: Needs decision (`awaiting_approval`), New, Running, Stopped, Failed, Done, Closed, All. "Needs decision" is first and selected when it has items; otherwise All.
+- **Filter links** by status: All, Needs decision (`awaiting_approval`), New, Agent working, Stopped, Failed, Done, Closed. The queue opens on All; "Needs decision" is the first status filter.
 - **Table:** task id, sender, subject, status pill, stop reason (if stopped), last change time. The row opens the task page. Sender and subject are untrusted text, shown as text and cut with an ellipsis.
 - **Empty:** "No tasks with this status." In All with no tasks at all: "No invoice emails yet. Load the demo data with python -m citeflow.db load-demo."
 - The list refreshes every 5 seconds while any task is running.

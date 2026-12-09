@@ -256,7 +256,9 @@ function PaymentView({
 }) {
   const [vendorId, setVendorId] = useState(p.vendor_id);
   const [number, setNumber] = useState(p.invoice_number);
-  const [amount, setAmount] = useState((p.amount_cents / 100).toFixed(2));
+  const [amount, setAmount] = useState(
+    dollars(p.amount_cents).replace(/[$,]/g, ""),
+  );
   const [due, setDue] = useState(p.due_date);
   const cents = parseDollars(amount);
   const total = task.evidence.invoice?.total_cents;

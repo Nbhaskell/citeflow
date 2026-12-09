@@ -22,6 +22,9 @@ from citeflow.tools.server import (
 NO_ATTACHMENT = "The email has no invoice attachment."
 UNREADABLE = "The invoice could not be read, so no check ran."
 NO_VENDOR = "No vendor on file has the invoice's email domain, so the vendor checks did not run."
+MANY_VENDORS = (
+    "More than one vendor on file has the invoice's email domain, so the vendor checks did not run."
+)
 NO_PO_NUMBER = "The invoice names no purchase order, so it was not compared."
 PO_NOT_ON_FILE = "The purchase order the invoice names is not on file, so it was not compared."
 
@@ -59,7 +62,7 @@ def evidence(conn: sqlite3.Connection, task_id: int, email_id: str) -> dict[str,
         out["vendor"] = vendor_record(vendors[0])
         findings += check_for_vendor(conn, inv, row["received_at"], vendors[0]["id"], task_id)
     else:
-        out["not_checked"].append(NO_VENDOR)
+        out["not_checked"].append(NO_VENDOR if not vendors else MANY_VENDORS)
 
     if inv.po_number is None:
         out["not_checked"].append(NO_PO_NUMBER)

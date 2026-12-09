@@ -672,6 +672,15 @@ def test_evidence_shows_findings_from_code(client: TestClient, email_id: str, co
     assert code in codes
 
 
+def test_evidence_says_when_two_vendors_share_the_domain(client: TestClient, db_path: Path) -> None:
+    conn = connect(db_path)
+    email = conn.execute("SELECT email FROM vendors WHERE id = 'V09'").fetchone()[0]
+    with conn:
+        conn.execute("UPDATE vendors SET email = ? WHERE id = 'V01'", (email,))
+    notes = task_by_email(client, "msg-0001")["evidence"]["not_checked"]
+    assert any("More than one vendor" in n for n in notes)
+
+
 def test_the_invoice_pdf_is_a_download_with_a_fixed_name(client: TestClient) -> None:
     response = client.get("/api/attachments/att-0001")
     assert response.status_code == 200

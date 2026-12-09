@@ -111,10 +111,18 @@ export const api = {
   exports: (signal?: AbortSignal) =>
     json<ExportOut[]>("/api/exports", { signal }),
   /** The CSV as a file to save, and the export id from the response header. */
-  createExport: async (): Promise<{ file: Blob; name: string }> => {
+  createExport: async (): Promise<{
+    file: Blob;
+    name: string;
+    entries: number;
+  }> => {
     const response = await send("/api/exports", { method: "POST" });
     const id = response.headers.get("x-export-id") ?? "new";
-    return { file: await response.blob(), name: `citeflow-export-${id}.csv` };
+    const file = await response.blob();
+    // One header row; cells never hold a line break (control characters are removed).
+    const entries =
+      (await file.text()).split(/\r?\n/).filter(Boolean).length - 1;
+    return { file, name: `citeflow-export-${id}.csv`, entries };
   },
   metrics: (signal?: AbortSignal) => json<Metrics>("/api/metrics", { signal }),
 };

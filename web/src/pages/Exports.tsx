@@ -15,7 +15,7 @@ function save(file: Blob, name: string) {
   link.href = url;
   link.download = name;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 10_000); // some browsers start the download later
 }
 
 /** Queued payment entries leave CiteFlow only here, as a CSV file. */
@@ -64,10 +64,10 @@ export default function Exports() {
     setBusy(true);
     setError(null);
     try {
-      const { file, name } = await api.createExport();
+      const { file, name, entries } = await api.createExport();
       save(file, name);
       toast.show(
-        `Exported ${queued} payment ${queued === 1 ? "entry" : "entries"} to ${name}.`,
+        `Exported ${entries} payment ${entries === 1 ? "entry" : "entries"} to ${name}.`,
       );
       metrics.reload();
       history.reload();

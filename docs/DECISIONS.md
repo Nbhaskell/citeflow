@@ -259,4 +259,5 @@ The web UI uses the shared Cite design system: `web/DESIGN.md` and `web/src/cite
 - The exports page shows the number of queued entries from `GET /api/metrics`; the total of each export is in the history. There is no separate route for the queued entries.
 - Long model notes in the trace show four lines; the full note, the arguments and the result are in each step's details as JSON text.
 - The dev proxy keeps the browser's `Host` header (`changeOrigin: false`), so the API origin check (D-046) passes for the UI. Vite's plain string proxy form rewrites `Host` and every POST was refused.
+- The evidence is computed again on every task detail request, also while the page refreshes during a run. A parse takes milliseconds for these one-page invoices; a cache is added only if a measured page gets slow.
 - No accessibility scanner was added: axe-core is MPL-2.0, a copyleft licence. The accessibility pass was done by hand (D-054).

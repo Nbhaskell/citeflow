@@ -63,7 +63,7 @@ export default function ReasonDialog({
         <span>{label}</span>
         <textarea
           ref={area}
-          autoFocus
+          data-autofocus
           rows={3}
           value={reason}
           placeholder={placeholder}
