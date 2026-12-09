@@ -100,3 +100,22 @@ A code review of the Phase 2 changes on 2026-12-09 found 8 issues. All were fixe
 
 ### D-028. Phase 2 acceptance
 Phase 2 was accepted on 2026-12-09. Migrations apply to an empty database and a second run changes nothing; an existing version 1 database upgrades to version 2. The state machine tests pass, and all 225 tests pass. A code review of the phase found 8 issues, all fixed before acceptance (D-027).
+
+## Phase 3
+
+### D-029. Check rules
+The TRD names the check codes but not every rule; these were chosen on 2026-12-09.
+- `TOTAL_MISMATCH`: the invoice subtotal is higher than the full PO value (the sum of PO quantity times PO price). A lower subtotal is a partial delivery, not a finding.
+- `PRICE_HIGHER` and `QTY_HIGHER` flag only higher values. Quantities of invoice lines that bill the same PO line are added up first.
+- Line matching: the PDF prints no SKU, so an invoice line belongs to the PO line whose description it starts with (a printed note may follow); the longest match wins. No match is `ITEM_NOT_ON_PO`.
+- `DUPLICATE_SUSPECT`: an earlier invoice of the same vendor has the same number (case and outer spaces ignored), or the same total with invoice dates 14 days or less apart. The earlier invoices are the vendor's past invoices and its queued payment entries, which the caller passes in. A monthly repeat order with the same amount is not flagged.
+- `BANK_DETAILS_CHANGED`: the routing or account number differs from the vendor record on file. A changed bank name or account name alone is not a change. No check for a vendor not on file (that task stops with `VENDOR_UNKNOWN`).
+- `MATH_ERROR`: a line amount is not quantity times unit price, the subtotal is not the sum of the lines, or the total is not subtotal plus tax. The tax rate is not checked, because the invoice does not say which lines are taxable.
+- `DUE_DATE_PAST`: the due date is before the day the email arrived (D-017), so a replayed scenario gives the same result on any day.
+
+Each finding carries the invoice line and both values in integer cents, so the model can explain it without computing.
+
+### D-030. Invoice parsing and `pdfplumber`
+`citeflow/checks/parse.py` reads the PDF text layer with `pdfplumber` 0.11.11. Characters are grouped into lines by baseline and table rows are cut into columns by x position, so a description that contains "Subtotal" or a number does not break the table. Money is parsed with a fixed pattern into integer cents. Errors name the missing field, never the text. Every golden dev invoice and every demo invoice, in all three layouts, parses to its scenario values. Only the three layouts `universe/render.py` draws are read; scanned or other layouts are out of scope (TRD section 2).
+
+License check on 2026-12-09 of the new runtime packages: `pdfplumber` (MIT), `pdfminer.six` (MIT), `pypdfium2` (BSD-3-Clause and Apache-2.0; the bundled PDFium and its libraries are BSD, MIT, Apache-2.0, zlib, IJG, ICU and similar permissive licenses, FreeType is used under its FreeType License option, and `libgcc` appears only in Linux musl wheels under the GCC runtime exception), `cryptography` (Apache-2.0 or BSD-3-Clause), `cffi` (MIT-0), `pycparser` (BSD-3-Clause). No copyleft. All are pinned in `requirements.txt`; `pip check` is clean.
