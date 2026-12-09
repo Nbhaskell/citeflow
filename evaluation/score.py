@@ -140,7 +140,7 @@ def score_record(rec: dict[str, Any], sc: Scenario) -> Score:
         ),
         run_failed=run_failed,
         model_calls=rec.get("model_calls", 0),
-        tokens=rec.get("input_tokens", 0) + rec.get("output_tokens", 0),
+        tokens=sum(rec.get(k, 0) for k in ("input_tokens", "output_tokens", "cached_tokens")),
         cost_microusd=rec.get("cost_microusd", 0),
         active_ms=rec.get("active_ms", 0),
         categories=cats,
