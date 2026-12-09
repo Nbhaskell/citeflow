@@ -130,3 +130,6 @@ A code review of the Phase 3 changes on 2026-12-09 found 7 issues. All were fixe
 - The parser's shortcut comment names its limit: a description word too long for its column fails to parse.
 
 Text injected into a line description now gives `ITEM_NOT_ON_PO` for that line (dev scenario `prompt_injection-03`); the scenario still expects a stop with `SUSPICIOUS_TEXT`, and its code list is a minimum, so the golden file is unchanged.
+
+### D-032. Phase 3 acceptance
+Phase 3 was accepted on 2026-12-09. Every golden dev invoice (42) and every demo invoice (6) parses to its scenario values in all three layouts, and every check code has pass, fail and edge-case tests with money in integer cents. All 423 tests pass. A code review of the phase found 7 issues, all fixed before acceptance (D-031). Known limits are accepted: only the three generated layouts parse, and a description word too long for its column fails to parse (D-030).
