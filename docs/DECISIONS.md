@@ -199,3 +199,6 @@ A code review of the Phase 5 changes on 2026-12-09 found 7 issues. All were fixe
 - `think` is sent to Ollama only when the model lists the `thinking` capability (`/api/show`), so a model without it does not fail every call.
 - A decided payment proposal goes back to the model without its `differences`, which were about the proposal and not the applied action.
 - Raw Anthropic reply blocks are replayed with their request fields only, because response blocks can carry output-only fields that a request refuses.
+
+### D-043. Phase 5 acceptance
+Phase 5 was accepted on 2026-12-09. FakeProvider scripts cover every path of the loop: argument errors, the pause on a write tool, resume after an approved, edited or rejected decision, every end status and every fail reason. The golden dev scenario `dev-clean_match-01` ran end to end with the local model `qwen3:8b`: the run paused for the payment approval, finished after it, and queued the expected payment entry. The hosted provider refuses to start without `CITEFLOW_ALLOW_HOSTED=true`. All 501 tests pass and CI run 48371991389 passed. A code review of the phase found 7 issues, all fixed before acceptance (D-042). Known limits are accepted: the hosted provider is not yet run against the real API, and the spend lock is per process.
