@@ -254,7 +254,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     RUNS.mkdir(parents=True, exist_ok=True)
 
     if args.resume:
-        out = args.resume
+        out = args.resume.resolve()
         head = next(read_records(out))
         if (head["provider"], head["model"]) != (provider.name, provider.model):
             raise SystemExit("The resumed file was made with another provider or model.")
