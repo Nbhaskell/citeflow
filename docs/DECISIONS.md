@@ -156,3 +156,6 @@ A code review of the Phase 4 changes on 2026-12-09 found 4 issues. All were fixe
 - A tool that crashes stores the generic error "Unexpected error in the tool." on its step, and the exception text stays out of the trace. Calls that the SDK refuses for their arguments never reach the tool; the Phase 5 loop validates arguments itself and records them (TRD section 4).
 - The duplicate check leaves out payment entries of the same task, so a run that retries after its first run queued the payment does not flag the invoice as its own duplicate.
 - `propose_payment_entry` returns `differences`: where the proposed invoice number or amount is not the one on the task's invoice. It is stored on the step for the approval screen; the proposal is not refused, because a person decides.
+
+### D-036. Phase 4 acceptance
+Phase 4 was accepted on 2026-12-09. An MCP client lists and calls all 12 tools, through the SDK's in-memory client and over stdio (`python -m citeflow.tools --run-id N`). The test that no write tool changes data without an approval passes, and so does the test that the package imports no mail-sending or payment library. All 455 tests pass. A code review of the phase found 4 issues, all fixed before acceptance (D-035).
