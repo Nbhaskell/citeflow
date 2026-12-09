@@ -1,11 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import App from "./App";
-import type { components } from "./api/schema";
 
-type Status = components["schemas"]["Status"];
-
-const status: Status = {
+const status = {
   service: "citeflow",
   version: "0.1.0",
   provider: "ollama",
@@ -17,58 +15,75 @@ const status: Status = {
   mcp_server: null,
   spend_usd_today: null,
 };
+const user = { id: 2, username: "rev1", role: "reviewer" };
+const task = {
+  id: 7,
+  email_id: "msg-0001",
+  from_name: "<b>Lakeview</b>",
+  subject: "Invoice LW2651",
+  status: "awaiting_approval",
+  stop_reason: null,
+  created_at: "2026-12-09T10:00:00Z",
+  updated_at: "2026-12-09T10:05:00Z",
+};
 
-function stubFetch(impl: () => Promise<Response>) {
-  vi.stubGlobal("fetch", vi.fn(impl));
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+/** A fake API: `me` answers 401 until a login with the right password. */
+function fakeApi() {
+  let loggedIn = false;
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === "/api/status") return json(status);
+    if (url === "/api/auth/login") {
+      const body = JSON.parse(String(init?.body)) as { password: string };
+      if (body.password !== "right-password") {
+        return json({ error: { code: "bad_login", message: "The username or password is wrong.", request_id: "r1" } }, 401);
+      }
+      loggedIn = true;
+      return json(user);
+    }
+    if (!loggedIn) {
+      return json({ error: { code: "not_logged_in", message: "Log in first.", request_id: "r2" } }, 401);
+    }
+    if (url === "/api/auth/me") return json(user);
+    if (url.startsWith("/api/tasks")) return json([task]);
+    return json({ error: { code: "not_found", message: "No.", request_id: "r3" } }, 404);
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.location.hash = "";
 });
 
 describe("App", () => {
-  it("shows a loading message first", () => {
-    stubFetch(() => new Promise(() => {}));
+  it("logs in after a wrong password and shows the queue with untrusted text as text", async () => {
+    fakeApi();
     render(<App />);
-    expect(screen.getByText("Checking the API…")).toBeInTheDocument();
+    fireEvent.change(await screen.findByLabelText("Username"), { target: { value: "rev1" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong" } });
+    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The username or password is wrong.");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("aria-invalid", "true");
+
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "right-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+    expect(await screen.findByRole("link", { name: "Task 7" })).toHaveAttribute("href", "#/tasks/7");
+    expect(screen.getByText("<b>Lakeview</b>")).toBeInTheDocument(); // shown, not parsed
+    expect(screen.getAllByText("Needs decision").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Demo data/).length).toBeGreaterThan(0);
   });
 
-  it("shows the status, with unbuilt parts as not reported yet", async () => {
-    stubFetch(async () => new Response(JSON.stringify(status), { status: 200 }));
+  it("shows the login when there is no session", async () => {
+    fakeApi();
     render(<App />);
-    expect(await screen.findByText("qwen3:8b")).toBeInTheDocument();
-    expect(screen.getByText("ollama")).toBeInTheDocument();
-    expect(screen.getAllByText("not reported yet")).toHaveLength(4);
-  });
-
-  it("always shows the demo data label", async () => {
-    stubFetch(async () => new Response(JSON.stringify(status), { status: 200 }));
-    render(<App />);
-    expect(
-      screen.getByText(/Demo data\. All vendors, purchase orders, emails and invoices are invented\./),
-    ).toBeInTheDocument();
-  });
-
-  it("shows a hosted-model label when hosted models are allowed", async () => {
-    const hosted = { ...status, provider: "anthropic", model: "claude-x", allow_hosted: true };
-    stubFetch(async () => new Response(JSON.stringify(hosted), { status: 200 }));
-    render(<App />);
-    expect(await screen.findByText(/Hosted model on/)).toBeInTheDocument();
-  });
-
-  it("shows an error for an error response", async () => {
-    stubFetch(async () => new Response("{}", { status: 500 }));
-    render(<App />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("The API answered with an error (500).");
-  });
-
-  it("shows an error when the API is unreachable", async () => {
-    stubFetch(async () => {
-      throw new TypeError("Failed to fetch");
-    });
-    render(<App />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The API is not reachable. Start it with python -m citeflow.",
-    );
+    expect(await screen.findByRole("button", { name: "Log in" })).toBeDisabled();
   });
 });

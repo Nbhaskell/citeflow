@@ -1,0 +1,892 @@
+/* The Cite design system ("The Calm Control Room", DESIGN.md at the repository root): a grey canvas,
+   cards with one shadow, light and dark themes from the tokens, a deep navy main action, system
+   fonts and tabular figures for money.
+   Every colour, radius and space comes from cite-tokens.css. Colour is never the only signal: every
+   state also has an icon and a word. */
+
+:root {
+  font-family: var(--cite-font);
+  font-size: 100%;
+  line-height: 1.55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cite-canvas);
+  color: var(--cite-text);
+  min-height: 100vh;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Headline type: one page title. */
+h1 {
+  font-size: var(--cite-text-headline);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+}
+
+/* Title type: card titles and section headings. */
+h2 {
+  font-size: var(--cite-text-title);
+  margin: 0 0 var(--cite-space-3);
+}
+
+a {
+  color: var(--cite-link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--cite-focus);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  background: var(--cite-primary);
+  color: var(--cite-on-primary);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--cite-radius-md);
+  z-index: 20;
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+.icon {
+  flex: none;
+  vertical-align: -0.15em;
+}
+
+.quiet {
+  color: var(--cite-muted);
+}
+
+/* A card: white on the canvas, one border, the one shadow. */
+.card {
+  background: var(--cite-surface);
+  border: 1px solid var(--cite-border);
+  border-radius: var(--cite-radius-lg);
+  box-shadow: var(--cite-shadow-card);
+  padding: var(--cite-card-padding);
+}
+
+/* --- frame ------------------------------------------------------------------------------- */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cite-space-2) var(--cite-space-6);
+  padding: var(--cite-space-3) max(1.25rem, (100% - 72rem) / 2 + 1.25rem);
+  border-bottom: 1px solid var(--cite-border);
+  background: var(--cite-surface);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cite-space-2);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cite-text);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: var(--cite-radius-md);
+  background: var(--cite-primary);
+}
+
+.masthead ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cite-space-1) var(--cite-space-5);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.masthead nav a {
+  display: inline-block;
+  padding: var(--cite-space-2) 0;
+  color: var(--cite-link);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.masthead nav a:hover {
+  text-decoration: underline;
+}
+
+.masthead nav a[aria-current="page"] {
+  color: var(--cite-text);
+  font-weight: 600;
+  border-bottom-color: var(--cite-primary);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--cite-space-6) 1.25rem 2.5rem;
+}
+
+.demo-footer {
+  padding: var(--cite-space-4) 1.25rem;
+  text-align: center;
+  color: var(--cite-muted);
+  border-top: 1px solid var(--cite-border);
+  font-size: 0.875rem;
+}
+
+/* Page notices: the warning banner (and its danger form for lost contact). */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cite-space-2);
+  padding: var(--cite-space-2) 1.25rem;
+  border-bottom: 1px solid var(--cite-warning-line);
+  font-size: var(--cite-text-body);
+}
+
+.banner-warn {
+  background: var(--cite-warning-bg);
+  color: var(--cite-warning-text);
+}
+
+.banner-block {
+  background: var(--cite-danger-bg);
+  color: var(--cite-danger-text);
+  border-bottom-color: var(--cite-danger-line);
+}
+
+/* --- controls ---------------------------------------------------------------------------- */
+
+/* Secondary is the default; .button-primary is the one main action on a screen. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cite-space-2);
+  min-height: var(--cite-control-height);
+  padding: 0 var(--cite-space-4);
+  font: inherit;
+  font-size: var(--cite-text-button);
+  font-weight: 600;
+  color: var(--cite-text);
+  background: var(--cite-surface);
+  border: 1px solid var(--cite-input-border);
+  border-radius: var(--cite-radius-md);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--cite-canvas);
+}
+
+.button:disabled {
+  background: var(--cite-rule);
+  color: var(--cite-muted);
+  cursor: not-allowed;
+}
+
+.button-primary {
+  background: var(--cite-primary);
+  color: var(--cite-on-primary);
+  border-color: var(--cite-primary);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--cite-primary-hover);
+}
+
+.button-danger {
+  background: var(--cite-danger-solid);
+  color: var(--cite-on-primary);
+  border-color: var(--cite-danger-solid);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: var(--cite-danger-solid-hover);
+}
+
+.button-primary:disabled,
+.button-danger:disabled {
+  border-color: var(--cite-rule);
+}
+
+.button-small {
+  min-height: var(--cite-control-height-small);
+  padding: 0 var(--cite-space-3);
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: var(--cite-space-1) var(--cite-space-2);
+  font: inherit;
+  color: var(--cite-link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: var(--cite-text-body);
+  font-weight: 400;
+  color: var(--cite-text);
+  background: var(--cite-surface);
+  border: 1px solid var(--cite-input-border);
+  border-radius: var(--cite-radius-md);
+  min-height: var(--cite-control-height);
+  padding: 0 var(--cite-space-3);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--cite-primary);
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--cite-danger-solid);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: var(--cite-canvas);
+  color: var(--cite-muted);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  min-height: 0;
+  accent-color: var(--cite-primary);
+}
+
+/* Notices inside the content: banners with 6px corners. */
+.notice {
+  margin: 0 0 var(--cite-space-4);
+  padding: var(--cite-space-2) var(--cite-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--cite-radius-md);
+  list-style: none;
+}
+
+.notice-block {
+  background: var(--cite-danger-bg);
+  color: var(--cite-danger-text);
+  border-color: var(--cite-danger-line);
+}
+
+.notice-warn {
+  background: var(--cite-warning-bg);
+  color: var(--cite-warning-text);
+  border-color: var(--cite-warning-line);
+}
+
+/* --- filters ----------------------------------------------------------------------------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cite-space-2);
+  margin-bottom: var(--cite-space-4);
+}
+
+/* A filter toggle: a secondary button with round ends; the chosen one is tinted and bold. */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cite-space-2);
+  min-height: var(--cite-control-height);
+  padding: 0 var(--cite-space-4);
+  font: inherit;
+  font-size: var(--cite-text-button);
+  font-weight: 600;
+  color: var(--cite-text);
+  background: var(--cite-surface);
+  border: 1px solid var(--cite-input-border);
+  border-radius: var(--cite-radius-pill);
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  background: var(--cite-canvas);
+}
+
+.filter-chip[aria-pressed="true"] {
+  background: var(--cite-info-bg);
+  color: var(--cite-info-text);
+  border-color: var(--cite-primary);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cite-space-3) var(--cite-space-4);
+  margin-bottom: var(--cite-space-4);
+}
+
+/* Label above the field: 0.8125rem, 600, ink. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cite-space-1);
+  font-size: var(--cite-text-small);
+  font-weight: 600;
+  color: var(--cite-text);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--cite-space-2);
+  padding-left: var(--cite-space-3);
+  color: var(--cite-muted);
+  background: var(--cite-surface);
+  border: 1px solid var(--cite-input-border);
+  border-radius: var(--cite-radius-md);
+}
+
+.search:focus-within {
+  border-color: var(--cite-primary);
+}
+
+.search input {
+  border: 0;
+  padding-left: 0;
+  min-width: 15rem;
+  background: transparent;
+}
+
+.processing-note {
+  margin: 0 0 0.75rem;
+  color: var(--cite-muted);
+}
+
+/* --- queue table ------------------------------------------------------------------------- */
+
+/* Tables per DESIGN.md: a card, Label-type headers over a Border line, Rule lines between rows. */
+.queue {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--cite-surface);
+  border: 1px solid var(--cite-border);
+  border-radius: var(--cite-radius-lg);
+  box-shadow: var(--cite-shadow-card);
+}
+
+.queue th,
+.queue td {
+  padding: var(--cite-row-padding-y) var(--cite-space-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--cite-rule);
+}
+
+.queue tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.queue thead th {
+  font-size: var(--cite-text-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cite-muted);
+  border-bottom-color: var(--cite-border);
+}
+
+.queue tbody th {
+  font-weight: 600;
+}
+
+.queue tbody tr:hover {
+  background: var(--cite-canvas);
+}
+
+.queue td {
+  font-variant-numeric: tabular-nums;
+}
+
+.queue .num {
+  text-align: right;
+}
+
+.queue td[data-label="Date"],
+.queue td[data-label="Age"] {
+  white-space: nowrap;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.cell-file {
+  max-width: 17rem;
+}
+
+.file-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--cite-space-2);
+  max-width: 100%;
+  color: var(--cite-link);
+}
+
+.clip {
+  display: inline-block;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: anywhere;
+  vertical-align: bottom;
+}
+
+.row-note {
+  margin: 0.25rem 0 0;
+  color: var(--cite-danger-text);
+  font-weight: 400;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* Group label: Label type, 4px corners. */
+.tag {
+  display: inline-block;
+  margin-left: var(--cite-space-2);
+  padding: 1px 7px;
+  font-size: var(--cite-text-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: var(--cite-radius-sm);
+  color: var(--cite-neutral-text);
+  background: var(--cite-neutral-bg);
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.actions > * + * {
+  margin-left: 0.4rem;
+}
+
+.more {
+  text-align: center;
+  margin: 1rem 0 0;
+}
+
+/* --- chips, money, checks ---------------------------------------------------------------- */
+
+/* Pills: a status dot and a word, never colour alone (here the dot is the status icon). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cite-space-1);
+  padding: 1px 9px;
+  font-size: var(--cite-text-small);
+  font-weight: 600;
+  line-height: 1.55;
+  border-radius: var(--cite-radius-pill);
+  white-space: nowrap;
+}
+
+.chip-ok {
+  color: var(--cite-success-text);
+  background: var(--cite-success-bg);
+}
+
+.chip-warn {
+  color: var(--cite-warning-text);
+  background: var(--cite-warning-bg);
+}
+
+.chip-block {
+  color: var(--cite-danger-text);
+  background: var(--cite-danger-bg);
+}
+
+.chip-info {
+  color: var(--cite-info-text);
+  background: var(--cite-info-bg);
+}
+
+/* Neutral: a state that needs no action. */
+.chip-quiet {
+  color: var(--cite-neutral-text);
+  background: var(--cite-neutral-bg);
+}
+
+.money {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.money-figure {
+  font-weight: 600;
+}
+
+.money-tag {
+  font-size: var(--cite-text-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cite-muted);
+  background: var(--cite-canvas);
+  border-radius: var(--cite-radius-sm);
+  padding: 0 var(--cite-space-1);
+}
+
+.money-none {
+  color: var(--cite-muted);
+}
+
+.check-sum {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.check-sum > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.check-sum-ok {
+  color: var(--cite-success-text);
+}
+
+.check-sum-block {
+  color: var(--cite-danger-text);
+  font-weight: 600;
+}
+
+.check-sum-warn {
+  color: var(--cite-warning-text);
+}
+
+.progress-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--cite-muted);
+  flex-wrap: wrap;
+}
+
+.progress {
+  width: 3rem;
+  height: 4px;
+  background: var(--cite-rule);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--cite-primary);
+  animation: slide 1.4s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
+/* --- states ------------------------------------------------------------------------------ */
+
+/* Empty and error states: a card with a title, one plain sentence in Slate, and the next step. */
+.empty {
+  padding: var(--cite-space-6) var(--cite-space-5);
+  text-align: center;
+  background: var(--cite-surface);
+  border: 1px solid var(--cite-border);
+  border-radius: var(--cite-radius-lg);
+  box-shadow: var(--cite-shadow-card);
+}
+
+.empty h2 {
+  margin-bottom: var(--cite-space-1);
+}
+
+.empty p {
+  max-width: 34rem;
+  margin: 0 auto;
+  color: var(--cite-muted);
+}
+
+.empty-actions {
+  margin-top: var(--cite-space-4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--cite-space-2);
+}
+
+.skeleton-row {
+  height: 3.2rem;
+  margin-bottom: 0.5rem;
+  border-radius: var(--cite-radius-lg);
+  background: var(--cite-rule);
+  animation: breathe 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-row {
+    animation: none;
+  }
+}
+
+.toasts {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4.5rem; /* above the decision bar on the Review screen */
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 30;
+  max-width: calc(100vw - 2rem);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--cite-space-3);
+  padding: 10px var(--cite-space-4);
+  background: var(--cite-text);
+  color: var(--cite-surface);
+  border-radius: var(--cite-radius-md);
+  box-shadow: var(--cite-shadow-overlay);
+}
+
+.toast .link-button {
+  color: inherit;
+}
+
+/* --- small screens: the table becomes stacked cards -------------------------------------- */
+
+@media (max-width: 767px) {
+  main {
+    padding: var(--cite-space-5) var(--cite-space-4) 2rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  .search input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .masthead {
+    padding: var(--cite-space-3) var(--cite-space-4) var(--cite-space-1);
+    gap: var(--cite-space-1) var(--cite-space-6);
+  }
+
+  .masthead ul {
+    gap: 0 var(--cite-space-4);
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filters .field:nth-child(1),
+  .filters .field:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .field,
+  .search {
+    width: 100%;
+  }
+
+  .queue,
+  .queue tbody,
+  .queue tr,
+  .queue th,
+  .queue td {
+    display: block;
+    width: 100%;
+  }
+
+  .queue thead {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .queue {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .queue tr {
+    margin-bottom: var(--cite-space-3);
+    padding: var(--cite-space-2) 0;
+    background: var(--cite-surface);
+    border: 1px solid var(--cite-border);
+    border-radius: var(--cite-radius-lg);
+    box-shadow: var(--cite-shadow-card);
+  }
+
+  .queue th,
+  .queue td {
+    display: flex;
+    gap: var(--cite-space-3);
+    justify-content: space-between;
+    padding: var(--cite-space-2) var(--cite-space-4);
+    border: 0;
+    text-align: right;
+  }
+
+  .queue td[data-label]::before,
+  .queue th[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--cite-muted);
+    font-size: var(--cite-text-label);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: left;
+  }
+
+  .cell-file {
+    max-width: none;
+  }
+
+  .clip {
+    max-width: 12rem;
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
+
+  .toasts {
+    left: 1rem;
+    right: 1rem;
+    transform: none;
+    bottom: 9.5rem;
+  }
+}
+
+/* --- print: one column, dark text on white, no shadows or tints, each link followed by its address */
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  body,
+  .masthead,
+  .card,
+  .empty,
+  .queue,
+  .insight,
+  .export-ready,
+  .export-made {
+    background: none;
+    box-shadow: none;
+    color: CanvasText; /* black on white in the light scheme, whatever the screen theme */
+  }
+
+  .skip,
+  .toasts,
+  .action-bar,
+  .upload {
+    display: none;
+  }
+
+  main a[href^="http"]::after {
+    content: " (" attr(href) ")";
+  }
+}

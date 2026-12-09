@@ -1,77 +1,73 @@
 import { useEffect, useState } from "react";
-import type { components } from "./api/schema";
 
-type Status = components["schemas"]["Status"];
-type State = { kind: "loading" } | { kind: "ok"; status: Status } | { kind: "error"; message: string };
+import { api, SESSION_ENDED, type User } from "./api/client";
+import { useRoute } from "./lib/router";
+import Login from "./pages/Login";
+import Tasks from "./pages/Tasks";
+import Shell from "./shell/Shell";
+import EmptyState from "./ui/EmptyState";
+import Skeleton from "./ui/Skeleton";
+import { ToastProvider } from "./ui/Toast";
 
-const NOT_REPORTED = "not reported yet";
-
-function shown(value: string | boolean | null): string {
-  if (value === null) return NOT_REPORTED;
-  if (typeof value === "boolean") return value ? "yes" : "no";
-  return value;
-}
-
+/** Login first; then the shell and one screen per route. */
 export default function App() {
-  const [state, setState] = useState<State>({ kind: "loading" });
+  const [user, setUser] = useState<User | null | undefined>(undefined); // undefined: checking
+  const [ended, setEnded] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/status")
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`The API answered with an error (${response.status}).`);
-        return (await response.json()) as Status;
-      })
-      .then((status) => active && setState({ kind: "ok", status }))
-      .catch((error: unknown) => {
-        const message =
-          error instanceof TypeError
-            ? "The API is not reachable. Start it with python -m citeflow."
-            : error instanceof Error
-              ? error.message
-              : "Unknown error.";
-        if (active) setState({ kind: "error", message });
+    const controller = new AbortController();
+    api.me(controller.signal).then(setUser, () => {
+      if (!controller.signal.aborted) setUser(null);
+    });
+    const onEnded = () => {
+      setUser((before) => {
+        if (before) setEnded(true);
+        return null;
       });
+    };
+    window.addEventListener(SESSION_ENDED, onEnded);
     return () => {
-      active = false;
+      controller.abort();
+      window.removeEventListener(SESSION_ENDED, onEnded);
     };
   }, []);
 
+  if (user === undefined) return <Skeleton rows={2} label="Starting" />;
+  if (user === null) {
+    return (
+      <Login
+        ended={ended}
+        onLogin={(u) => {
+          setEnded(false);
+          setUser(u);
+        }}
+      />
+    );
+  }
   return (
-    <main>
-      <h1>CiteFlow</h1>
-      <p>
-        <strong>Demo data. All vendors, purchase orders, emails and invoices are invented.</strong>
-      </p>
-      {state.kind === "loading" && <p>Checking the API…</p>}
-      {state.kind === "error" && <p role="alert">{state.message}</p>}
-      {state.kind === "ok" && (
-        <>
-          {state.status.allow_hosted && (
-            <p>
-              <strong>Hosted model on.</strong> Email and invoice text is sent to a third-party
-              model provider.
-            </p>
-          )}
-          <h2>API status</h2>
-          <dl>
-            <dt>Version</dt>
-            <dd>{state.status.version}</dd>
-            <dt>Provider</dt>
-            <dd>{state.status.provider}</dd>
-            <dt>Model</dt>
-            <dd>{shown(state.status.model)}</dd>
-            <dt>Model reachable</dt>
-            <dd>{shown(state.status.model_reachable)}</dd>
-            <dt>Database</dt>
-            <dd>{shown(state.status.database)}</dd>
-            <dt>MCP server</dt>
-            <dd>{shown(state.status.mcp_server)}</dd>
-            <dt>Hosted spend today (USD)</dt>
-            <dd>{shown(state.status.spend_usd_today)}</dd>
-          </dl>
-        </>
-      )}
-    </main>
+    <ToastProvider>
+      <Shell user={user} onLogout={() => setUser(null)}>
+        <Screen />
+      </Shell>
+    </ToastProvider>
   );
+}
+
+function Screen() {
+  const route = useRoute();
+  switch (route.name) {
+    case "tasks":
+      return <Tasks status={route.status} />;
+    case "task":
+    case "exports":
+    case "metrics":
+      // shortcut: screens not built yet (Phase 7 steps 5-6), replace with the real pages
+      return <EmptyState title="Not built yet">This screen comes in the next step.</EmptyState>;
+    default:
+      return (
+        <EmptyState title="Page not found">
+          That address does not exist. <a href="#/">Go to the task queue</a>.
+        </EmptyState>
+      );
+  }
 }
