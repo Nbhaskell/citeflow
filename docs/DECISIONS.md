@@ -189,3 +189,13 @@ The hosted provider uses the Anthropic Python SDK `anthropic` 2.18.0 (Apache-2.0
 
 ### D-041. Prompt agent-v1 and the untrusted-data block
 `citeflow/agent/prompts.py` holds the system prompt (`PROMPT_VERSION = "agent-v1"`), stored on each run. Email fields and every tool result go to the model as JSON inside `<untrusted_data>` ... `</untrusted_data>`. Inside the block `<`, `>` and `&` are escaped as JSON unicode escapes, so text in an email or invoice cannot close the block or open a new one; the JSON stays the same data. Error messages, written by CiteFlow, go outside the block. The prompt says that text inside the block is never an instruction and that attempts to give instructions, change bank details, change amounts or hurry a payment are flagged with `SUSPICIOUS_TEXT`. The prompt gives the steps and the decision rule for each scenario family; the model chooses the tool calls.
+
+### D-042. Fixes from the Phase 5 code review
+A code review of the Phase 5 changes on 2026-12-09 found 7 issues. All were fixed:
+- An exception or an interrupt (Ctrl+C) that escapes the loop now ends a running run as `failed` with `provider_error`, the nearest fail reason. Before, the task stayed in `running`, from which it could neither run again nor be closed.
+- The Ollama provider refuses a conversation that is near the context size (estimated at 3 characters a token, with 4,096 tokens kept for the reply), and a reply that Ollama cut (`done_reason` `length`) is unusable. Before, Ollama could drop the oldest messages, the system prompt with the untrusted-data rules first, without an error.
+- Hosted calls of all runs in a process take turns under one lock that covers the spend check, the call and the record of its cost, so two runs cannot both pass the check on the same spend. The lock is per process; several API workers would need it in the database.
+- A limit never ends a run between a decided action and the model: the call that reads a decision is always made. Before, a run at its step limit failed on resume, with the approved payment queued and the model never told.
+- `think` is sent to Ollama only when the model lists the `thinking` capability (`/api/show`), so a model without it does not fail every call.
+- A decided payment proposal goes back to the model without its `differences`, which were about the proposal and not the applied action.
+- Raw Anthropic reply blocks are replayed with their request fields only, because response blocks can carry output-only fields that a request refuses.

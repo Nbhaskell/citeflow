@@ -26,6 +26,21 @@ MAX_TOKENS = 8_000
 CHARS_PER_TOKEN = 3  # low on purpose: the spend estimate must not be under the real cost
 
 
+# The request fields of each reply block. Responses can carry output-only fields, which a
+# request refuses; a block of any other type is kept whole.
+_PARAM_FIELDS = {
+    "text": ("type", "text"),
+    "tool_use": ("type", "id", "name", "input"),
+    "thinking": ("type", "thinking", "signature"),
+    "redacted_thinking": ("type", "data"),
+}
+
+
+def to_param(block: dict[str, Any]) -> dict[str, Any]:
+    fields = _PARAM_FIELDS.get(block.get("type", ""))
+    return {k: block[k] for k in fields if k in block} if fields else block
+
+
 def to_anthropic(messages: list[Message]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for m in messages:
@@ -118,7 +133,7 @@ class AnthropicProvider:
                 cache_read=cache_read,
                 cache_write=cache_write,
             ),
-            raw=[b.model_dump(mode="json", exclude_none=True) for b in blocks],
+            raw=[to_param(b.model_dump(mode="json", exclude_none=True)) for b in blocks],
             failed=(
                 f"Anthropic stopped with {response.stop_reason}."
                 if response.stop_reason in ("refusal", "max_tokens")

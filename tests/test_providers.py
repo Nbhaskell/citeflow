@@ -17,8 +17,8 @@ from citeflow.models import Provider, StepKind
 from citeflow.providers import make_provider
 from citeflow.providers.base import HostedNotAllowed, ModelReply, ProviderError, ToolCall, ToolSpec
 from citeflow.providers.fake import FakeProvider
-from citeflow.providers.hosted import MAX_TOKENS, AnthropicProvider, to_anthropic
-from citeflow.providers.ollama import NUM_CTX, OllamaProvider
+from citeflow.providers.hosted import MAX_TOKENS, AnthropicProvider, to_anthropic, to_param
+from citeflow.providers.ollama import NUM_CTX, OllamaProvider, from_ollama
 from citeflow.traces.cost import PRICES, Price, cost_microusd, spent_microusd
 
 TOOLS = [ToolSpec("read_email", "Read one email.", {"type": "object", "properties": {}})]
@@ -154,6 +154,16 @@ def test_anthropic_messages_group_results_and_replay_raw_content() -> None:
     assert messages[2]["content"][1]["is_error"] is True
 
 
+def test_raw_blocks_keep_request_fields_only() -> None:
+    assert to_param({"type": "text", "text": "Hi", "citations": [], "extra": 1}) == {
+        "type": "text",
+        "text": "Hi",
+    }
+    tool_use = {"type": "tool_use", "id": "t", "name": "n", "input": {}, "caller": {"x": 1}}
+    assert to_param(tool_use) == {"type": "tool_use", "id": "t", "name": "n", "input": {}}
+    assert to_param({"type": "new_kind", "a": 1}) == {"type": "new_kind", "a": 1}
+
+
 def test_anthropic_messages_without_raw_content() -> None:
     assistant = to_anthropic(CONVERSATION)[1]
     assert assistant["content"][0] == {"type": "text", "text": "Reading."}
@@ -177,10 +187,18 @@ def ollama(handler: Any) -> OllamaProvider:
     )
 
 
+def show(request: httpx2.Request, capabilities: list[str]) -> httpx2.Response | None:
+    if request.url.path == "/api/show":
+        return httpx2.Response(200, json={"capabilities": capabilities})
+    return None
+
+
 def test_ollama_request_and_reply() -> None:
     seen: dict[str, Any] = {}
 
     def handler(request: httpx2.Request) -> httpx2.Response:
+        if answer := show(request, ["completion", "tools", "thinking"]):
+            return answer
         seen.update(json.loads(request.content))
         return httpx2.Response(
             200,
@@ -211,9 +229,35 @@ def test_ollama_request_and_reply() -> None:
         thinking="private",
     )
     assert seen["options"]["num_ctx"] == NUM_CTX and seen["stream"] is False
+    assert seen["think"] is True
     assert seen["messages"][0] == {"role": "system", "content": "system"}
     assert seen["messages"][3] == {"role": "tool", "tool_name": "read_email", "content": "a"}
     assert seen["tools"][0]["function"]["name"] == "read_email"
+
+
+def test_ollama_sends_think_only_to_a_thinking_model() -> None:
+    seen: dict[str, Any] = {}
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        if answer := show(request, ["completion", "tools"]):
+            return answer
+        seen.update(json.loads(request.content))
+        return httpx2.Response(200, json={"message": {"content": "ok"}})
+
+    ollama(handler).complete("system", CONVERSATION, TOOLS)
+    assert "think" not in seen
+
+
+def test_ollama_refuses_a_conversation_longer_than_its_context() -> None:
+    long = [{"role": "user", "content": "x" * (NUM_CTX * 3)}]
+    provider = ollama(lambda request: httpx2.Response(500))
+    with pytest.raises(ProviderError, match="context"):
+        provider.complete("system", long, TOOLS)
+
+
+def test_ollama_reply_cut_at_the_context_size_is_unusable() -> None:
+    reply = from_ollama({"message": {"content": "half"}, "done_reason": "length"})
+    assert reply.failed is not None
 
 
 def test_ollama_errors_are_provider_errors() -> None:

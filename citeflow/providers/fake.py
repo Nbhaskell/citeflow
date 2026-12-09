@@ -11,7 +11,7 @@ class FakeProvider:
     model: str | None = None
     hosted = False
 
-    def __init__(self, script: list[ModelReply | Exception]) -> None:
+    def __init__(self, script: list[ModelReply | BaseException]) -> None:
         self.script = list(script)
         self.calls: list[list[Message]] = []  # the conversation sent on each call
 
@@ -20,7 +20,7 @@ class FakeProvider:
         if not self.script:
             raise ProviderError("The fake script has no more replies.")
         reply = self.script.pop(0)
-        if isinstance(reply, Exception):
+        if isinstance(reply, BaseException):
             raise reply
         return reply
 

@@ -14,6 +14,7 @@ Logs carry ids, statuses and error kinds only, never prompt or document text.
 import json
 import logging
 import sqlite3
+import threading
 import time
 from dataclasses import asdict
 from typing import Any
@@ -41,7 +42,7 @@ from citeflow.models import (
     TaskStatus,
     ToolName,
 )
-from citeflow.providers.base import Message, ModelProvider, ToolCall, ToolSpec
+from citeflow.providers.base import Message, ModelProvider, ModelReply, ToolCall, ToolSpec
 from citeflow.statemachine import IllegalTransition
 from citeflow.tools.server import create_server
 from citeflow.traces.cost import spent_microusd, usd_to_microusd
@@ -55,6 +56,11 @@ REASON_CHARS = 500
 UNKNOWN_TOOL = "Unknown tool. Use one of the listed tools."
 NOT_RUN = "Not run: an earlier call in the same turn paused or ended the run."
 REFUSED_BY_SERVER = "Invalid arguments: the tool server refused them."
+
+# Hosted calls of all runs in this process take turns: the spend check, the call and the record
+# of its cost are one step, so two runs cannot both pass the check on the same spend.
+# shortcut: one process only; several API workers would need the lock in the database.
+_HOSTED_CALL = threading.Lock()
 
 
 async def start(
@@ -81,6 +87,20 @@ async def drive(
     if (run["provider"], run["model"]) != (provider.name, provider.model):
         raise ValueError("A run goes on only with the provider and model it started with.")
 
+    try:
+        await _drive(conn, run_id, provider, settings)
+    except BaseException:
+        # A crash or Ctrl+C must not leave the task in `running`, where it could neither run
+        # again nor be closed. provider_error is the nearest fail reason.
+        if _running(conn, run_id):
+            log.warning("run %d: stopped by an error in the loop", run_id)
+            _fail(conn, run_id, FailReason.PROVIDER_ERROR)
+        raise
+
+
+async def _drive(
+    conn: sqlite3.Connection, run_id: int, provider: ModelProvider, settings: Settings
+) -> None:
     async with Client(create_server(conn, run_id)) as client:
         tools = [
             ToolSpec(t.name, t.description or "", t.input_schema)
@@ -89,44 +109,19 @@ async def drive(
         validators = {t.name: Draft202012Validator(t.input_schema) for t in tools}
 
         while _running(conn, run_id):
-            limit = _limit_reached(conn, run_id, settings)
-            messages = conversation(conn, run_id)
-            if limit is None and provider.hosted:
-                cost = provider.max_cost_microusd(SYSTEM_PROMPT, messages, tools)
-                if _over_spend_limit(conn, settings, cost):
-                    limit = FailReason.SPEND_LIMIT
-            if limit is not None:
-                _fail(conn, run_id, limit)
-                return
-
-            started = time.monotonic()
+            locked = False
             try:
-                reply = await anyio.to_thread.run_sync(
-                    provider.complete, SYSTEM_PROMPT, messages, tools
-                )
-            except Exception as error:  # any provider failure ends the run, not the process
-                log.warning("run %d: model call failed (%s)", run_id, type(error).__name__)
-                _fail(conn, run_id, FailReason.PROVIDER_ERROR)
+                if provider.hosted:
+                    with anyio.CancelScope(shield=True):  # a cancel cannot leave it held
+                        await anyio.to_thread.run_sync(_HOSTED_CALL.acquire)
+                    locked = True
+                model_step = await _model_call(conn, run_id, provider, settings, tools)
+            finally:
+                if locked:
+                    _HOSTED_CALL.release()
+            if model_step is None:
                 return
-            # qwen3 often calls tools with no text; the end of its reasoning says why.
-            reason = reply.text[:REASON_CHARS] or reply.thinking[-REASON_CHARS:] or None
-            step_id = add_step(
-                conn,
-                run_id,
-                StepKind.MODEL_CALL,
-                reason=reason,
-                result={
-                    "text": reply.text,
-                    "tool_calls": [asdict(c) for c in reply.tool_calls],
-                    "raw": reply.raw,
-                },
-                error=reply.failed,
-                input_tokens=reply.input_tokens,
-                output_tokens=reply.output_tokens,
-                cached_tokens=reply.cached_tokens,
-                cost_microusd=reply.cost_microusd,
-                duration_ms=int((time.monotonic() - started) * 1000),
-            )
+            step_id, reply, reason = model_step
             if reply.failed:
                 log.warning("run %d: model reply unusable", run_id)
                 _fail(conn, run_id, FailReason.PROVIDER_ERROR)
@@ -141,6 +136,53 @@ async def drive(
     log.info(
         "run %d: task is %s", run_id, get_task(conn, get_run(conn, run_id)["task_id"])["status"]
     )
+
+
+async def _model_call(
+    conn: sqlite3.Connection,
+    run_id: int,
+    provider: ModelProvider,
+    settings: Settings,
+    tools: list[ToolSpec],
+) -> tuple[int, ModelReply, str | None] | None:
+    """Check the limits, call the model and record the call. None when the run failed."""
+    limit = _limit_reached(conn, run_id, settings)
+    messages = conversation(conn, run_id)
+    if limit is None and provider.hosted:
+        cost = provider.max_cost_microusd(SYSTEM_PROMPT, messages, tools)
+        if _over_spend_limit(conn, settings, cost):
+            limit = FailReason.SPEND_LIMIT
+    if limit is not None:
+        _fail(conn, run_id, limit)
+        return None
+
+    started = time.monotonic()
+    try:
+        reply = await anyio.to_thread.run_sync(provider.complete, SYSTEM_PROMPT, messages, tools)
+    except Exception as error:  # any provider failure ends the run, not the process
+        log.warning("run %d: model call failed (%s)", run_id, type(error).__name__)
+        _fail(conn, run_id, FailReason.PROVIDER_ERROR)
+        return None
+    # qwen3 often calls tools with no text; the end of its reasoning says why.
+    reason = reply.text[:REASON_CHARS] or reply.thinking[-REASON_CHARS:] or None
+    step_id = add_step(
+        conn,
+        run_id,
+        StepKind.MODEL_CALL,
+        reason=reason,
+        result={
+            "text": reply.text,
+            "tool_calls": [asdict(c) for c in reply.tool_calls],
+            "raw": reply.raw,
+        },
+        error=reply.failed,
+        input_tokens=reply.input_tokens,
+        output_tokens=reply.output_tokens,
+        cached_tokens=reply.cached_tokens,
+        cost_microusd=reply.cost_microusd,
+        duration_ms=int((time.monotonic() - started) * 1000),
+    )
+    return step_id, reply, reason
 
 
 async def _call_tool(
@@ -257,7 +299,9 @@ def _tool_result(conn: sqlite3.Connection, step: sqlite3.Row) -> tuple[str, bool
             "SELECT * FROM approvals WHERE step_id = ?", (step["id"],)
         ).fetchone()
         if approval is not None and approval["status"] != ApprovalStatus.PENDING:
-            result = {**result, "status": approval["status"]}
+            # `differences` was about the proposal; the person's decision replaces it.
+            result = {k: v for k, v in result.items() if k != "differences"}
+            result["status"] = approval["status"]
             if approval["status"] == ApprovalStatus.REJECTED:
                 result["reason"] = approval["reason"]
             else:
@@ -280,7 +324,13 @@ def _last_seq(conn: sqlite3.Connection, run_id: int) -> int:
 
 def _limit_reached(conn: sqlite3.Connection, run_id: int, settings: Settings) -> FailReason | None:
     """Model calls, tokens and active time (the sum of step durations, so a pause for an
-    approval does not count) of the run so far."""
+    approval does not count) of the run so far. The model always gets one call to read a
+    decision, so a limit never ends a run between a decided action and the model."""
+    last = conn.execute(
+        "SELECT tool_name, error FROM steps WHERE run_id = ? ORDER BY seq DESC LIMIT 1", (run_id,)
+    ).fetchone()
+    if last and last["tool_name"] in WRITE_TOOLS and last["error"] is None:
+        return None
     calls, ms = conn.execute(
         "SELECT COUNT(*) FILTER (WHERE kind = ?), COALESCE(SUM(duration_ms), 0) FROM steps"
         " WHERE run_id = ?",

@@ -147,6 +147,44 @@ def test_edited_proposal_goes_back_as_applied(db: sqlite3.Connection) -> None:
     decision = json.loads(_data(tool_messages(provider.calls[-1])[-1]["content"]))
     assert decision["status"] == "edited"
     assert decision["applied"]["amount_cents"] == 1
+    assert "differences" not in decision  # it was about the proposal, not the applied action
+
+
+def test_a_limit_never_hides_a_decision_from_the_model(db: sqlite3.Connection) -> None:
+    provider = FakeProvider([reply(("propose_payment_entry", PAYMENT))])
+    run_id = run(db, provider, settings(CITEFLOW_MAX_STEPS=1))
+    approval = db.execute("SELECT id FROM approvals WHERE run_id = ?", (run_id,)).fetchone()["id"]
+    decide_approval(db, approval, ApprovalStatus.APPROVED)
+
+    provider.script = [reply(("list_new_emails", {}))] * 2
+    anyio.run(drive, db, run_id, provider, settings(CITEFLOW_MAX_STEPS=1))
+    assert len(provider.calls) == 2  # one call to read the decision, then the limit
+    assert get_run(db, run_id)["fail_reason"] == "step_limit"
+
+
+class Interrupt(BaseException):
+    """Stands in for Ctrl+C."""
+
+
+def test_an_interrupt_does_not_leave_the_task_running(db: sqlite3.Connection) -> None:
+    provider = FakeProvider([Interrupt()])
+    with pytest.raises((Interrupt, BaseExceptionGroup)):  # the MCP client may wrap it in a group
+        run(db, provider)
+    run_id = db.execute("SELECT MAX(id) FROM runs").fetchone()[0]
+    assert get_run(db, run_id)["fail_reason"] == "provider_error"
+    assert status(db, run_id) == TaskStatus.FAILED
+
+
+def test_a_crash_in_the_loop_fails_the_run(
+    db: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def crash(*_: Any) -> None:
+        raise RuntimeError("bug")
+
+    monkeypatch.setattr(loop, "_call_tool", crash)
+    with pytest.raises((RuntimeError, ExceptionGroup)):  # the MCP client may wrap it in a group
+        run(db, FakeProvider([reply(("list_new_emails", {}))]))
+    assert get_task(db, TASK)["status"] == TaskStatus.FAILED
 
 
 def test_flag_for_person_stops_the_task(db: sqlite3.Connection) -> None:
@@ -335,12 +373,16 @@ class HostedFake(FakeProvider):
     hosted = True
     model: str | None = "claude-sonnet-5-5"
 
-    def __init__(self, script: list[ModelReply | Exception], worst_case: int) -> None:
+    def __init__(self, script: list[ModelReply | BaseException], worst_case: int) -> None:
         super().__init__(script)
         self.worst_case = worst_case
 
     def max_cost_microusd(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> int:
         return self.worst_case
+
+    def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> ModelReply:
+        assert loop._HOSTED_CALL.locked()  # the spend check, call and record are one step
+        return super().complete(system, messages, tools)
 
 
 def test_spend_limit_is_checked_before_each_hosted_call(db: sqlite3.Connection) -> None:
@@ -351,6 +393,7 @@ def test_spend_limit_is_checked_before_each_hosted_call(db: sqlite3.Connection) 
     assert len(provider.calls) == 2  # 0.45 + 0.45 fits in 1.00; 0.90 + 0.45 does not
     assert get_run(db, run_id)["fail_reason"] == "spend_limit"
     assert get_run(db, run_id)["cost_microusd"] == 900_000
+    assert not loop._HOSTED_CALL.locked()
 
 
 def test_total_spend_limit_counts_earlier_runs(db: sqlite3.Connection) -> None:

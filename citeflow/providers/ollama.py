@@ -13,6 +13,8 @@ from citeflow.providers.base import Message, ModelReply, ProviderError, ToolCall
 # prompt silently. qwen3:8b takes 32K tokens.
 NUM_CTX = 32_768
 TIMEOUT_S = 600.0
+CHARS_PER_TOKEN = 3  # low on purpose, so a prompt near the context size is refused, not cut
+REPLY_ROOM = 4_096  # context kept free for the reply and its reasoning
 
 
 def to_ollama(system: str, messages: list[Message]) -> list[dict[str, Any]]:
@@ -58,6 +60,9 @@ def from_ollama(body: dict[str, Any]) -> ModelReply:
         tool_calls=calls,
         input_tokens=int(body.get("prompt_eval_count") or 0),
         output_tokens=int(body.get("eval_count") or 0),
+        failed="Ollama cut the reply at the context size."
+        if body.get("done_reason") == "length"
+        else None,
     )
 
 
@@ -69,6 +74,15 @@ class OllamaProvider:
         self.url = url.rstrip("/")
         self.model: str | None = model
         self.client = client or httpx2.Client(timeout=TIMEOUT_S)
+        self._thinks: bool | None = None
+
+    def _model_thinks(self) -> bool:
+        """Whether the model takes `think` (Ollama refuses it for other models). Asked once."""
+        if self._thinks is None:
+            response = self.client.post(f"{self.url}/api/show", json={"model": self.model})
+            response.raise_for_status()
+            self._thinks = "thinking" in (response.json().get("capabilities") or [])
+        return self._thinks
 
     def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> ModelReply:
         payload = {
@@ -86,10 +100,14 @@ class OllamaProvider:
                 for t in tools
             ],
             "stream": False,
-            "think": True,  # keeps qwen3's reasoning out of the reply text
             "options": {"num_ctx": NUM_CTX},
         }
+        if len(json.dumps(payload)) // CHARS_PER_TOKEN >= NUM_CTX - REPLY_ROOM:
+            # Ollama would drop the oldest messages, the system prompt first, without an error.
+            raise ProviderError("The conversation is longer than the local model's context.")
         try:
+            if self._model_thinks():
+                payload["think"] = True  # keeps qwen3's reasoning out of the reply text
             response = self.client.post(f"{self.url}/api/chat", json=payload)
             response.raise_for_status()
             return from_ollama(response.json())
