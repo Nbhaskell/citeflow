@@ -174,3 +174,20 @@ def test_cli_adds_a_user_with_an_argon2_hash(
     monkeypatch.setattr("getpass.getpass", lambda prompt: "short")
     with pytest.raises(SystemExit):
         main(["add-user", "rev2"])
+
+
+def test_cli_backup_copies_the_database_while_it_is_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db, copy = tmp_path / "citeflow.db", tmp_path / "backup.db"
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("CITEFLOW_DB_PATH", str(db))
+    assert main(["load-demo"]) == 0
+    live = connect(db)  # an open connection, as the API has
+    assert main(["backup", str(copy)]) == 0
+    live.close()
+    c = connect(copy)
+    assert c.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] == 6
+    c.close()
+    with pytest.raises(SystemExit):
+        main(["backup"])
