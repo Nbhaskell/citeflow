@@ -85,6 +85,14 @@ After an API change, regenerate the web types:
 npm --prefix web run gen:api
 ```
 
+### In a container
+
+The `Dockerfile` builds one image with the API and the web UI, run as a non-root user with SQLite on a volume. Running it locally, adding testers, back-up and restore, and the online deploy are in `docs/DEPLOY.md`.
+
+```powershell
+docker build -t citeflow:dev .
+```
+
 ## Synthetic data and golden scenarios
 
 The invented business is in `universe/facts.json`. The golden scenarios for evaluation are in `eval/golden/` (`dev.json`, and `heldout.json`, which stays unread until the final evaluation); a small demo set is in `universe/demo.json`. All of it is rebuilt from one seed:

@@ -1,0 +1,9 @@
+# Only what the Dockerfile copies is needed; keep secrets and data out of the build context.
+*
+!requirements.txt
+!citeflow/
+!universe/
+!web/
+web/node_modules/
+web/dist/
+**/__pycache__/
