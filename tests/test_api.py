@@ -128,6 +128,8 @@ def test_the_web_ui_is_served_only_when_deployed(
     assert deployed.get("/").text == "<p>ui</p>"
     assert deployed.get("/api/status").json()["service"] == "citeflow"
     assert deployed.get("/api/nothing").status_code == 404
+    monkeypatch.setattr("citeflow.api.app.WEB_DIST", tmp_path / "not-built")
+    assert make_client(db_path, CITEFLOW_DEPLOYED="true", CITEFLOW_SESSION_SECRET="s" * 32)
 
 
 def test_every_trd_route_is_in_the_openapi_schema(db_path: Path) -> None:

@@ -191,3 +191,7 @@ def test_cli_backup_copies_the_database_while_it_is_open(
     c.close()
     with pytest.raises(SystemExit):
         main(["backup"])
+    monkeypatch.setenv("CITEFLOW_DB_PATH", str(tmp_path / "missing.db"))
+    with pytest.raises(sqlite3.OperationalError):
+        main(["backup", str(tmp_path / "empty.db")])
+    assert not (tmp_path / "missing.db").exists()

@@ -63,7 +63,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def backup(source: Path, dest: str) -> int:
     """SQLite's online backup: a consistent copy even while the API writes."""
-    src, out = sqlite3.connect(source), sqlite3.connect(dest)
+    # mode=rw: a missing database is an error, not a new empty file backed up as if it were real.
+    src = sqlite3.connect(f"{source.resolve().as_uri()}?mode=rw", uri=True)
+    out = sqlite3.connect(dest)
     try:
         src.backup(out)
     finally:

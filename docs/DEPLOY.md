@@ -1,6 +1,6 @@
 # Deploying CiteFlow
 
-One container holds the API, the MCP tools (in process) and the built web UI (`TRD.md` section 13). SQLite lives on a volume at `/data`. The container runs as a non-root user (uid 10001) and has a health check on `GET /api/status`. All data in the demo is synthetic.
+One container holds the API, the MCP tools (in process) and the built web UI (`TRD.md` section 13). SQLite lives on a volume at `/data`. The service runs as a non-root user (uid 10001); the container starts as root only to give `/data` to that user, because a host volume mounts root-owned (D-060) and has a health check on `GET /api/status`. All data in the demo is synthetic.
 
 Commands are for Windows PowerShell, run from the repository root. Docker Desktop is needed for the local container; `flyctl` only for the online deploy.
 
@@ -27,7 +27,7 @@ docker run -d --name citeflow -p 127.0.0.1:8401:8400 --env-file data\container\l
 ```
 
 ```powershell
-docker exec citeflow python -m citeflow.db load-demo
+docker exec -u citeflow citeflow python -m citeflow.db load-demo
 ```
 
 Open `http://localhost:8401`. The session cookie is `Secure` (`CITEFLOW_DEPLOYED=true` in the image); browsers accept it on `localhost` without HTTPS.
@@ -37,7 +37,7 @@ Open `http://localhost:8401`. The session cookie is `Secure` (`CITEFLOW_DEPLOYED
 There is no sign-up page. An admin adds each tester with a password of at least 12 characters, then gives the username and password to the tester by a private channel. The command asks for the password twice and stores only an argon2id hash:
 
 ```powershell
-docker exec -it citeflow python -m citeflow.db add-user tester1
+docker exec -it -u citeflow citeflow python -m citeflow.db add-user tester1
 ```
 
 Use `--role admin` for an admin. The invite note says that the demo holds synthetic data only and that no real business data may be entered (RAID R-09).
@@ -51,7 +51,7 @@ An admin resets the demo from the UI, or with `POST /api/demo/reset`. It deletes
 Back up while the service runs (SQLite online backup, a consistent copy):
 
 ```powershell
-docker exec citeflow python -m citeflow.db backup /data/backup.db
+docker exec -u citeflow citeflow python -m citeflow.db backup /data/backup.db
 ```
 
 ```powershell
@@ -117,17 +117,17 @@ Starts only after an explicit go-ahead: it creates a paid account. Check the pri
    ```
 
    ```powershell
-   fly ssh console -C "python -m citeflow.db load-demo"
+   fly ssh console --user citeflow -C "python -m citeflow.db load-demo"
    ```
 
    ```powershell
-   fly ssh console -C "python -m citeflow.db add-user admin1 --role admin"
+   fly ssh console --pty --user citeflow -C "python -m citeflow.db add-user admin1 --role admin"
    ```
 
 5. Before each later deploy, take a back-up and copy it out:
 
    ```powershell
-   fly ssh console -C "python -m citeflow.db backup /data/pre-deploy.db"
+   fly ssh console --user citeflow -C "python -m citeflow.db backup /data/pre-deploy.db"
    ```
 
    ```powershell
@@ -152,4 +152,10 @@ A stopped app still pays for its volume ($0.15 per GB a month) and snapshots. To
 fly apps destroy citeflow-demo
 ```
 
-Then check the Fly.io billing page shows no running resources. To deploy again later, start from step 6.2 and restore the back-up.
+To start a stopped (not destroyed) app again:
+
+```powershell
+fly scale count 1
+```
+
+After `fly apps destroy`, check that the Fly.io billing page shows no running resources. To deploy again later, start from step 6.2 and restore the back-up.

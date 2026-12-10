@@ -17,16 +17,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     CITEFLOW_DB_PATH=/data/citeflow.db
 WORKDIR /app
 COPY requirements.txt ./
-RUN pip install --require-hashes --no-deps -r requirements.txt 2>/dev/null \
-    || pip install --no-deps -r requirements.txt
+# requirements.txt pins every package, dependencies included, so pip resolves nothing itself.
+RUN pip install --no-deps -r requirements.txt
 COPY citeflow/ citeflow/
 COPY universe/ universe/
 COPY --from=web /web/dist web/dist
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin citeflow \
     && mkdir /data && chown citeflow /data
-USER citeflow
 VOLUME /data
 EXPOSE 8400
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8400/api/status', timeout=4)"]
-CMD ["python", "-m", "citeflow"]
+# Starts as root only to give /data to the service user: a host volume (Fly.io) mounts root-owned,
+# and a command run as root may have left files there. The service itself runs as uid 10001.
+CMD ["sh", "-c", "chown -R citeflow:citeflow /data && exec setpriv --reuid=citeflow --regid=citeflow --clear-groups python -m citeflow"]

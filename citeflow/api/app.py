@@ -758,7 +758,7 @@ def create_app(settings: Settings, provider: ModelProvider | None = None) -> Fas
         log.info("demo reset by user %d", me["id"])
         return ResetDone(tasks=tasks)
 
-    if settings.deployed:
+    if settings.deployed and WEB_DIST.is_dir():
         # Last, so every /api route wins. The UI uses hash routes, so no fallback page is needed.
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
     return app
