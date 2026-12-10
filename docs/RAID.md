@@ -54,6 +54,6 @@ Something outside this repository that the project needs.
 | D-01 | Ollama with `qwen3:8b` on the development machine | Phase 5 | In place (checked 2026-12-08) |
 | D-02 | Anthropic API key with billing | Phase 5 (hosted runs), Phase 8 (comparison) | Not set up |
 | D-03 | MCP Python SDK, license checked | Phase 4 | Not installed |
-| D-04 | Container host with a persistent volume and HTTPS | Phase 9b only (9a runs in a local container, D-059) | Not chosen |
+| D-04 | Container host with a persistent volume and HTTPS | Phase 9b only (9a runs in a local container, D-059) | Fly.io chosen (D-061); account not created |
 | D-05 | `synthetic-business-universe` and `qa-eval-harness` skills | Phase 1, Phase 8 | Used in Phase 1 (2026-12-08) |
 | D-06 | GitHub repository and Actions | Phase 0 close | In place (private, 2026-12-08) |

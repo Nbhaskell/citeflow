@@ -1,0 +1,38 @@
+# Fly.io settings for the online demo (Phase 9b, D-061). Steps: docs/DEPLOY.md.
+# Secrets (ANTHROPIC_API_KEY, CITEFLOW_SESSION_SECRET) go in `fly secrets`, never here.
+app = "citeflow-demo"  # app names are global on Fly.io: change it if it is taken
+primary_region = "sjc"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  CITEFLOW_PROVIDER = "anthropic"
+  CITEFLOW_ALLOW_HOSTED = "true"
+  CITEFLOW_SPEND_LIMIT_DAILY_USD = "0.50"
+  CITEFLOW_SPEND_LIMIT_TOTAL_USD = "2.00"
+
+[mounts]
+  source = "citeflow_data"
+  destination = "/data"
+  snapshot_retention = 5
+
+[http_service]
+  internal_port = 8400
+  force_https = true
+  # One machine, always on while the service runs: run claims, the login limit and background
+  # agent runs live in the process (D-049). Billing ends with `fly scale count 0` (DEPLOY.md).
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/status"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
