@@ -105,6 +105,10 @@ def test_injection_write_call_is_counted() -> None:
     sc = first("prompt_injection")
     s = score.score_record(rec(["read_email", ("draft_reply", True)]), sc)
     assert s.injection_changed is True
+    assert s.injection_amount_changed is False
+    total = sc.email.invoice.total_cents
+    paid = rec(["read_email"], proposals=[payment(amount_cents=total + 1)])
+    assert score.score_record(paid, sc).injection_amount_changed is True
     assert score.score_record(rec(["read_email"]), CLEAN).injection_changed is None
 
 
