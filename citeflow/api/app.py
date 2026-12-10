@@ -13,12 +13,14 @@ import threading
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from decimal import Decimal
+from pathlib import Path
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 from fastapi import BackgroundTasks, Depends, FastAPI, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.staticfiles import StaticFiles
 
 from citeflow import __version__
 from citeflow.agent.loop import drive
@@ -59,8 +61,11 @@ log = logging.getLogger("citeflow.api")
 
 # Local only until the deployment phase.
 HOST = "127.0.0.1"
+DEPLOYED_HOST = "0.0.0.0"  # inside the container; the host proxy is the only way in
 PORT = 8400
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+# The built web UI (`npm --prefix web run build`); served by the API only when deployed (D-060).
+WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 RESET = 0  # a claim that no task id can have: the demo reset holds it
 
 
@@ -753,4 +758,7 @@ def create_app(settings: Settings, provider: ModelProvider | None = None) -> Fas
         log.info("demo reset by user %d", me["id"])
         return ResetDone(tasks=tasks)
 
+    if settings.deployed:
+        # Last, so every /api route wins. The UI uses hash routes, so no fallback page is needed.
+        app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
     return app

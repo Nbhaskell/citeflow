@@ -116,6 +116,20 @@ def test_api_binds_to_localhost_on_the_documented_port() -> None:
     assert (HOST, PORT) == ("127.0.0.1", 8400)
 
 
+def test_the_web_ui_is_served_only_when_deployed(
+    db_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<p>ui</p>")
+    monkeypatch.setattr("citeflow.api.app.WEB_DIST", dist)
+    assert make_client(db_path).get("/").status_code == 404
+    deployed = make_client(db_path, CITEFLOW_DEPLOYED="true", CITEFLOW_SESSION_SECRET="s" * 32)
+    assert deployed.get("/").text == "<p>ui</p>"
+    assert deployed.get("/api/status").json()["service"] == "citeflow"
+    assert deployed.get("/api/nothing").status_code == 404
+
+
 def test_every_trd_route_is_in_the_openapi_schema(db_path: Path) -> None:
     paths = make_client(db_path).get("/openapi.json").json()["paths"]
     expected = {
