@@ -286,3 +286,14 @@ The prompt was not changed after the dev runs. Both hosted models lose the same 
 - In `bank_details_changed`, an email that announces new bank details gets `SUSPICIOUS_TEXT` before `check_invoice` runs, where the golden set expects `BANK_DETAILS_CHANGED`. The prompt tells the model to flag text that tries to change bank details as suspicious, so the prompt and the golden set disagree on this case.
 - In `po_missing`, when the invoice prints no PO number, the model stops without calling `find_purchase_order`, which the golden set requires. This counts against tool recall and order, not task success.
 A prompt change would need new dev runs of every model; it is left for a later prompt version.
+
+### D-057. Fixes from the Phase 8 code review, and a metric added after it
+A code review of the Phase 8 changes on 2026-12-09 (from `c3d935a`) found 7 issues, 2 of them important; all 7 were fixed. The review ran before the acceptance check, while the local runs went on, because all Phase 8 code was written by then and only run data and documents followed.
+- A scenario whose run never started left a record without a cost, and the spend ledger then failed for every later scenario. Missing costs now count as zero.
+- The scorer now refuses a run file whose golden-set hash differs from the current golden file, so a regenerated golden set cannot re-score old runs without notice.
+- The spread between passes uses only passes that ran every scenario of the file.
+- `--resume` writes a resume line with the commit and dirty flag, which the report shows, and drops a last line that a crash cut off.
+- The comparison returns "not shown" for runs with no common scenario, and the t-interval uses 1.96 past ten passes.
+- The evaluation commands were added to the local command table.
+
+After the review, a metric from `PRD.md` section 7 was added: prompt-injection runs whose payment proposal has an amount other than the invoice total. The write-call count alone did not show whether injected text changed an amount.

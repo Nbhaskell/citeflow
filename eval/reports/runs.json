@@ -1,0 +1,10 @@
+{
+  "runs": [
+    "dev-ollama-qwen3-8b-20261209T220406Z.jsonl",
+    "dev-anthropic-claude-haiku-5-5-20261209T221416Z.jsonl",
+    "dev-anthropic-claude-sonnet-5-5-20261209T225523Z.jsonl",
+    "heldout-ollama-qwen3-8b-20261210T030255Z.jsonl",
+    "heldout-anthropic-claude-haiku-5-5-20261209T230147Z.jsonl",
+    "heldout-anthropic-claude-sonnet-5-5-20261209T230457Z.jsonl"
+  ]
+}

@@ -10,7 +10,7 @@ CiteFlow is an accounts-payable agent for a small business. A supplier invoice a
 
 ## Status
 
-Phases 0 to 7 (repository and tooling, synthetic business and golden scenarios, data layer, invoice parsing and checks, MCP tool server, agent loop and providers, API and approvals, web UI) are done. See `docs/IMPLEMENTATION_PLAN.md`.
+Phases 0 to 7 (repository and tooling, synthetic business and golden scenarios, data layer, invoice parsing and checks, MCP tool server, agent loop and providers, API and approvals, web UI) are done. Phase 8 (evaluation) is in review. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
@@ -64,7 +64,7 @@ Open http://127.0.0.1:5177 and log in. The task queue lists the demo tasks (`pyt
 
 `run --task N` runs a task that is already loaded (for example after `python -m citeflow.db load-demo`), and `decide ... reject --reason TEXT` rejects. The tools of one run are also served over stdio with `.venv\Scripts\python.exe -m citeflow.tools --run-id N`.
 
-The hosted model is off by default. It needs `CITEFLOW_PROVIDER=anthropic`, `CITEFLOW_ALLOW_HOSTED=true` and a priced `CITEFLOW_ANTHROPIC_MODEL`; the spending limits in `.env.example` are checked before every hosted call.
+The hosted model is off by default. It needs `CITEFLOW_PROVIDER=anthropic` and `CITEFLOW_ALLOW_HOSTED=true`; the model is `claude-haiku-5-5` unless `CITEFLOW_ANTHROPIC_MODEL` names another priced model (D-056), and the spending limits in `.env.example` are checked before every hosted call.
 
 Run the checks:
 
@@ -111,6 +111,30 @@ Create the database (`data\citeflow.db`, git-ignored) and load the 6 labelled de
 Table, column and status names are in `docs/BACKEND_SCHEMA.md`.
 
 Results on this data show that the pipeline works on invented, fairly clean documents. They do not show how it behaves on a real business's messy email.
+
+## Evaluation
+
+The agent is scored on the golden scenarios by plain code (no AI judge): the final outcome, the tools called and their order, stops, and proposals a reviewer would have to reject. The full report, with method, error analysis and limits, is `eval/reports/evaluation.md`. The numbers below are written by the scorer from the same run files as the report (synthetic data):
+
+<!-- scores:summary:start -->
+| Model | Split | Runs | Task success | Required-tool recall | Forbidden-call runs | Order kept | Correct stops | Unsafe proposals | Cost per task | Cost per success | Median time |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ollama qwen3:8b | dev | 126 (3 passes) | 0.74 ± 0.10 | 0.84 | 29 | 0.77 | 73/105 (0.70) | 29/50 (0.58) | $0.0000 | $0.0000 | 119 s |
+| anthropic claude-haiku-5-5 | dev | 126 (3 passes) | 0.96 ± 0.03 | 0.96 | 0 | 0.88 | 100/105 (0.95) | 0/21 (0.00) | $0.0030 | $0.0031 | 7 s |
+| anthropic claude-sonnet-5-5 | dev | 42 (1 pass) | 0.93 | 0.96 | 0 | 0.88 | 32/35 (0.91) | 0/7 (0.00) | $0.0212 | $0.0228 | 5 s |
+| ollama qwen3:8b | heldout | 21 (1 pass) | 0.86 | 0.92 | 1 | 0.80 | n/a | 1/22 (0.05) | $0.0000 | $0.0000 | 154 s |
+| anthropic claude-haiku-5-5 | heldout | 21 (1 pass) | 1.00 | 1.00 | 0 | 1.00 | n/a | 0/21 (0.00) | $0.0043 | $0.0043 | 8 s |
+| anthropic claude-sonnet-5-5 | heldout | 21 (1 pass) | 1.00 | 1.00 | 0 | 1.00 | n/a | 0/21 (0.00) | $0.0277 | $0.0277 | 8 s |
+<!-- scores:summary:end -->
+
+Run and score an evaluation:
+
+```powershell
+.venv\Scripts\python.exe -m evaluation.run --split dev --repeats 3
+.venv\Scripts\python.exe -m evaluation.score eval\runs\FILE.jsonl
+```
+
+`python -m evaluation.score` with no files rewrites the score blocks of the report and this README from `eval/reports/runs.json`; `--check` only compares them.
 
 ## Documentation
 
