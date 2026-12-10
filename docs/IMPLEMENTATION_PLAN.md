@@ -102,16 +102,37 @@ Acceptance: a report in `eval/reports/`; numbers in the README match the report 
 
 ## Phase 9: Deployment
 
-Tasks
-1. Choose the host (see `TRD.md` section 15) and record the decision with current prices.
-2. Dockerfile: non-root, minimal image; health check.
-3. Persistent volume, backups, HTTPS, secrets in the host's secret store.
-4. Invite flow for testers; demo reset.
-5. Spending limits checked on the live service.
+Split into 9a (local, no cost) and 9b (paid host, time-boxed) on 2026-12-10 (D-059). Most deployment problems show up in a local container, so 9a takes the risk out before any bill starts.
 
-Acceptance: the demo runs online with logins; a test account completes a task; the spending limit stops runs when reached.
+### Phase 9a: Deployment-ready, local only
+
+Tasks
+1. Dockerfile: non-root user, minimal image, health check (`GET /api/status`). The web UI is built into the image and served by the API, or the choice is recorded.
+2. Run the container locally with a mounted volume for SQLite, `CITEFLOW_DEPLOYED=true`, a `CITEFLOW_SESSION_SECRET` from an env file, and the login.
+3. Invite flow for testers (`add-user` or an invite link) and the demo reset, checked in the container.
+4. Spending limit checked in the container: set a tiny limit, confirm runs stop.
+5. Choose the host (`TRD.md` section 15) and record it with current prices. Prefer a host that scales to zero or bills by the hour. Write the deploy steps in `docs/DEPLOY.md`, including how to stop the service so billing ends.
+6. Back-up and restore of the volume, tested locally.
+
+Acceptance: in the local container, a test account logs in and completes a task; the spending limit stops runs; the container restarts and keeps its data; the deploy steps are written.
+
+After acceptance: tag the commit `v0.9-deploy-ready` and push the tag. Other projects that depend on CiteFlow pin this tag.
+
+### Phase 9b: Online, only when it helps
+
+Starts only with an explicit go-ahead, because it creates a paid account and a bill.
+
+Tasks
+1. Deploy to the chosen host with HTTPS, secrets in the host's secret store and the volume.
+2. Repeat the 9a acceptance online.
+3. Run Phase 10 (live use) for a fixed window, about 2 to 4 weeks with a few testers.
+4. Stop the service at the end of the window and confirm billing stopped. Deploy again later only when a live demo is needed.
+
+Acceptance: the demo runs online with logins; a test account completes a task; the spending limit stops runs when reached. While the service is off, the README shows the recorded walkthrough and the live-use report.
 
 ## Phase 10: Live use and hardening
+
+Starts with a 9b deploy and ends by stopping the service (9b task 4).
 
 Tasks
 1. Invite a few testers; collect approval, edit and reject rates, cost and time.
