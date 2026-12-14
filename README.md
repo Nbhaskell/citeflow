@@ -1,6 +1,6 @@
 # CiteFlow
 
-> **Work in progress.** This project is under construction and is not ready to use.
+> **Demo project.** Runs locally (Phases 0 to 9a done); not hosted online yet. See [Status](#status).
 
 > **Demo data. All vendors, purchase orders, emails and invoices are invented.** Every name, email address, phone number and amount in this repository is synthetic. There is no real business data here.
 
@@ -10,7 +10,7 @@ CiteFlow is an accounts-payable agent for a small business. A supplier invoice a
 
 ## Status
 
-Phases 0 to 8 (repository and tooling, synthetic business and golden scenarios, data layer, invoice parsing and checks, MCP tool server, agent loop and providers, API and approvals, web UI, evaluation) are done. See `docs/IMPLEMENTATION_PLAN.md`.
+Phases 0 to 9a (repository and tooling, synthetic business and golden scenarios, data layer, invoice parsing and checks, MCP tool server, agent loop and providers, API and approvals, web UI, evaluation, and a local deploy-ready container) are done. Phase 9a was accepted in D-063 and is tagged `v0.9-deploy-ready`. Phase 9b (online deploy), Phase 10 (live use and hardening) and Phase 11 (documentation and publish) are not done. See `docs/IMPLEMENTATION_PLAN.md`.
 
 ## Run it (Windows, PowerShell)
 
