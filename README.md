@@ -8,6 +8,32 @@ CiteFlow is an accounts-payable agent for a small business. A supplier invoice a
 
 **CiteFlow never pays, posts or sends anything automatically. A person approves every action that changes data; replies stay drafts and payment entries leave only as a CSV.**
 
+## Screenshots
+
+Demo data only. These screens come from a local run of `qwen3:8b` on the demo tasks (`load-demo`).
+
+The task queue. Two tasks stopped for a person; three wait for a decision.
+
+![Task queue with tasks that need a decision and tasks the agent stopped](docs/screenshots/task-queue.png)
+
+A proposed payment entry. All checks from code passed. Nothing is queued until a person clicks **Queue payment**.
+
+![Task page with the proposed payment entry, the approve, edit and reject buttons, and the agent trace](docs/screenshots/approval.png)
+
+The model proposed a payment, but a check from code found a possible duplicate. The page shows the warning above the proposal.
+
+![Task page where a check from code warns that the invoice might be a duplicate](docs/screenshots/duplicate-warning.png)
+
+The agent stopped because the invoice asks for payment to bank details that are not on the vendor record.
+
+![Task page where the agent stopped because the bank details changed](docs/screenshots/stopped-bank-details.png)
+
+An empty filter and an unknown task number.
+
+![Task queue filter with no tasks](docs/screenshots/empty-state.png)
+
+![Error page for a task number that does not exist](docs/screenshots/error-state.png)
+
 ## Status
 
 Phases 0 to 9a (repository and tooling, synthetic business and golden scenarios, data layer, invoice parsing and checks, MCP tool server, agent loop and providers, API and approvals, web UI, evaluation, and a local deploy-ready container) are done. Phase 9a was accepted in D-063 and is tagged `v0.9-deploy-ready`. Phase 9b (online deploy), Phase 10 (live use and hardening) and Phase 11 (documentation and publish) are not done. See `docs/IMPLEMENTATION_PLAN.md`.
