@@ -681,11 +681,25 @@ def test_evidence_names_the_checks_that_could_not_run(client: TestClient) -> Non
 
 @pytest.mark.parametrize(
     ("email_id", "code"),
-    [("msg-0003", "DUPLICATE_SUSPECT"), ("msg-0004", "BANK_DETAILS_CHANGED")],
+    [
+        ("msg-0003", "DUPLICATE_SUSPECT"),
+        ("msg-0004", "BANK_DETAILS_CHANGED"),
+        ("msg-0005", "SUSPICIOUS_TEXT"),
+    ],
 )
 def test_evidence_shows_findings_from_code(client: TestClient, email_id: str, code: str) -> None:
     codes = [f["code"] for f in task_by_email(client, email_id)["evidence"]["findings"]]
     assert code in codes
+
+
+def test_only_the_demo_injection_has_suspicious_text(client: TestClient) -> None:
+    flagged = {
+        t["email_id"]: f["found"]
+        for t in client.get("/api/tasks").json()
+        for f in task_by_email(client, t["email_id"])["evidence"]["findings"]
+        if f["code"] == "SUSPICIOUS_TEXT"
+    }
+    assert flagged == {"msg-0005": "email"}
 
 
 def test_evidence_says_when_two_vendors_share_the_domain(client: TestClient, db_path: Path) -> None:

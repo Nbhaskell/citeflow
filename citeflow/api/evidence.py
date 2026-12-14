@@ -9,7 +9,9 @@ from typing import Any
 from mcp.server.mcpserver.exceptions import ToolError
 
 from citeflow.checks.parse import InvoiceParseError, parse_invoice
+from citeflow.checks.text import suspicious_text
 from citeflow.db.repository import NotFound
+from citeflow.models import StopReason
 from citeflow.tools.server import (
     check_for_vendor,
     compare_with_po,
@@ -29,6 +31,16 @@ NO_PO_NUMBER = "The invoice names no purchase order, so it was not compared."
 PO_NOT_ON_FILE = "The purchase order the invoice names is not on file, so it was not compared."
 
 
+def _suspicious(where: str) -> dict[str, Any]:
+    """`found` names where the text is ("email" or "invoice"); the text itself is not quoted."""
+    return {
+        "code": StopReason.SUSPICIOUS_TEXT.value,
+        "line": None,
+        "found": where,
+        "expected": None,
+    }
+
+
 def evidence(conn: sqlite3.Connection, task_id: int, email_id: str) -> dict[str, Any]:
     out: dict[str, Any] = {
         "invoice": None,
@@ -37,6 +49,9 @@ def evidence(conn: sqlite3.Connection, task_id: int, email_id: str) -> dict[str,
         "findings": [],
         "not_checked": [],
     }
+    email = conn.execute("SELECT subject, body FROM emails WHERE id = ?", (email_id,)).fetchone()
+    if email is not None and suspicious_text(email["subject"] + "\n" + email["body"]):
+        out["findings"].append(_suspicious("email"))
     row = conn.execute(
         "SELECT a.content, e.received_at FROM attachments a JOIN emails e ON e.id = a.email_id"
         " WHERE a.email_id = ? ORDER BY a.id LIMIT 1",
@@ -79,7 +94,9 @@ def evidence(conn: sqlite3.Connection, task_id: int, email_id: str) -> dict[str,
             except (NotFound, ToolError):
                 out["not_checked"].append(PO_NOT_ON_FILE)
 
-    out["findings"] = [
+    if suspicious_text(inv.text):
+        out["findings"].append(_suspicious("invoice"))
+    out["findings"] += [
         {"code": f.code.value, "line": f.line, "found": f.found, "expected": f.expected}
         for f in findings
     ]

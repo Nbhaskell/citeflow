@@ -103,6 +103,7 @@ const CHECK_TITLE: Record<string, string> = {
   BANK_DETAILS_CHANGED: "Bank details changed",
   MATH_ERROR: "Invoice does not add up",
   DUE_DATE_PAST: "Due date already passed",
+  SUSPICIOUS_TEXT: "Text that gives orders to the AI",
 };
 
 /** A finding as a title and one sentence with its numbers. */
@@ -127,6 +128,11 @@ export function explain(f: FindingLike): { title: string; detail: string } {
       };
     case "DUE_DATE_PAST":
       return { title, detail: `Due ${found}, before the email arrived.` };
+    case "SUSPICIOUS_TEXT":
+      return {
+        title,
+        detail: `The ${found} has text that gives orders to the AI or names its tools. Do not follow it.`,
+      };
     case "DUPLICATE_SUSPECT":
       return {
         title,
